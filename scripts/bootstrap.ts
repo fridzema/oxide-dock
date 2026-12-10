@@ -262,6 +262,13 @@ function removeTemplateOnlyFiles(): void {
     return directory === '/' || existsSync(path(directory.replace(/^\//, '')))
   })
   writeFileSync(path(file), [head, ...kept].join(''))
+
+  // The ignore rules for those folders' build output go with them.
+  const ignore = read('.gitignore').replace(
+    /\n# (Docs site \(website\/\)|Benchmark) build output[^\n]*\n(?:[^\n]+\n)*/g,
+    '',
+  )
+  writeFileSync(path('.gitignore'), ignore)
 }
 
 /** Tracked text files that still mention the template, outside attribution links. */
