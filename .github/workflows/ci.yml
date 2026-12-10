@@ -121,9 +121,56 @@ jobs:
           git add --intent-to-add src/shared/bindings
           git diff --exit-code src/shared/bindings
 
+  # The one test that runs the real app: debug binary, webview and Rust IPC,
+  # driven through tauri-driver. macOS is absent because there is no WKWebView
+  # WebDriver. See tests/app/smoke.ts.
+  test-app:
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.platform }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-tauri
+
+      - name: Install WebKitWebDriver
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y webkit2gtk-driver
+      # msedgedriver must match the installed WebView2, not Edge, so fetch it
+      # with Tauri's helper instead of using the runner's preinstalled driver.
+      - name: Install msedgedriver
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          cargo install --locked --git https://github.com/chippers/msedgedriver-tool --rev 8c4b34f51b45f5cf08013366d703de464ab871d1
+          & "$HOME/.cargo/bin/msedgedriver-tool.exe"
+          $PWD.Path >> $env:GITHUB_PATH
+      - name: Install tauri-driver
+        run: cargo install tauri-driver --locked --version 2.2.0
+
+      - name: Build the debug app
+        run: bun tauri build --debug --no-bundle
+
+      - name: Smoke test (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a bun tests/app/smoke.ts
+      - name: Smoke test (Windows)
+        if: runner.os == 'Windows'
+        run: bun tests/app/smoke.ts
+
+      - name: Upload failure screenshot
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-smoke-${{ matrix.platform }}
+          path: test-results/app-smoke.png
+          if-no-files-found: ignore
+
   build:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [lint, test-unit, test-e2e, rust-lint, rust-test]
+    needs: [lint, test-unit, test-e2e, test-app, rust-lint, rust-test]
     runs-on: ubuntu-22.04
     # A warm-cache run takes ~13 min, so the old 15 min cap left almost no
     # headroom: one slow apt or cache restore cancelled the job mid-setup.
