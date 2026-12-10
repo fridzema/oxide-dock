@@ -3,7 +3,8 @@ name: Bootstrap
 # `make bootstrap` is the first thing anyone using the template runs, so it is
 # exercised like any other feature: rename the template to a sample app, insist
 # that nothing still says OxideDock (--strict), then run the checks a new app
-# would run. bootstrap.ts deletes this workflow from apps it creates.
+# would run. The second job proves template updates. bootstrap.ts deletes this
+# workflow from apps it creates.
 
 on:
   push:
@@ -43,3 +44,18 @@ jobs:
         run: bun run test:unit
       - name: Rust tests
         run: cd src-tauri && cargo test --locked
+
+  # `make template-update` in an app made from this checkout: a synthetic next
+  # template version must merge in cleanly, keep the app's own changes, report
+  # overlaps as conflicts and leave an app that still passes its checks.
+  template-update:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-tauri
+      - name: Update an app to a new template version
+        # Reuse the cached build: the sample apps have the same dependencies.
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/src-tauri/target
+        run: bash tests/template-update/run.sh
