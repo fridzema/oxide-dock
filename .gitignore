@@ -6,6 +6,8 @@ dist/
 
 # Tauri
 src-tauri/target/
+# Written by release.yml when Windows signing is configured
+src-tauri/tauri.signing.conf.json
 
 # IDE
 .vscode/*

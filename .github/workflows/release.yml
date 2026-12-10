@@ -93,6 +93,83 @@ jobs:
             echo 'RELEASE_BODY_EOF'
           } >> "$GITHUB_OUTPUT"
 
+      # Code signing switches itself on. Each step below exports a secret only
+      # when it is set: the Tauri bundler treats a variable that exists but is
+      # empty as configured, and then fails trying to import an empty
+      # certificate. With no secrets the build is unsigned, exactly as before.
+      # See docs/signing.md for the secrets and how to create them.
+      - name: Configure macOS signing
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          if { [ -n "$APPLE_CERTIFICATE" ] && [ -z "$APPLE_CERTIFICATE_PASSWORD" ]; } ||
+             { [ -z "$APPLE_CERTIFICATE" ] && [ -n "$APPLE_CERTIFICATE_PASSWORD" ]; }; then
+            echo "::error::Set both APPLE_CERTIFICATE and APPLE_CERTIFICATE_PASSWORD, or neither."
+            exit 1
+          fi
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY \
+                      APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID APPLE_API_ISSUER APPLE_API_KEY; do
+            if [ -n "${!name}" ]; then
+              { echo "$name<<__SIGNING_EOF__"; printf '%s\n' "${!name}"; echo "__SIGNING_EOF__"; } >> "$GITHUB_ENV"
+              echo "$name is set"
+            fi
+          done
+          if [ -n "$APPLE_API_KEY_P8" ]; then
+            printf '%s\n' "$APPLE_API_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+            echo "APPLE_API_KEY_PATH=$RUNNER_TEMP/AuthKey.p8" >> "$GITHUB_ENV"
+            echo "APPLE_API_KEY_PATH is set"
+          fi
+          [ -n "$APPLE_CERTIFICATE" ] || echo "No APPLE_CERTIFICATE: building an unsigned app."
+
+      # Windows signing goes through Azure Artifact Signing (formerly Trusted
+      # Signing). The signCommand is written to a separate config file that only
+      # this job passes to the build, so local Windows builds never try to sign.
+      - name: Configure Windows signing
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          AZURE_SIGNING_PROFILE: ${{ secrets.AZURE_SIGNING_PROFILE }}
+        run: |
+          names="AZURE_CLIENT_ID AZURE_CLIENT_SECRET AZURE_TENANT_ID AZURE_SIGNING_ENDPOINT AZURE_SIGNING_ACCOUNT AZURE_SIGNING_PROFILE"
+          set=0
+          for name in $names; do [ -z "${!name}" ] || set=$((set + 1)); done
+          if [ "$set" -eq 0 ]; then
+            echo "No Azure signing secrets: building an unsigned installer."
+            exit 0
+          fi
+          if [ "$set" -ne 6 ]; then
+            echo "::error::Windows signing needs all of: $names"
+            exit 1
+          fi
+          cargo install artifact-signing-cli --locked
+          for name in AZURE_CLIENT_ID AZURE_CLIENT_SECRET AZURE_TENANT_ID; do
+            echo "$name=${!name}" >> "$GITHUB_ENV"
+          done
+          # The JavaScript below is single-quoted on purpose: Bun expands it, not bash.
+          # shellcheck disable=SC2016
+          bun -e '
+            const { productName } = await Bun.file("src-tauri/tauri.conf.json").json()
+            const { AZURE_SIGNING_ENDPOINT: e, AZURE_SIGNING_ACCOUNT: a, AZURE_SIGNING_PROFILE: c } = process.env
+            const signCommand = `artifact-signing-cli -e ${e} -a ${a} -c ${c} -d "${productName}" %1`
+            await Bun.write("src-tauri/tauri.signing.conf.json", JSON.stringify({ bundle: { windows: { signCommand } } }))
+          '
+          echo "SIGNING_ARGS=--config src-tauri/tauri.signing.conf.json" >> "$GITHUB_ENV"
+
       - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -105,7 +182,7 @@ jobs:
           releaseBody: ${{ steps.release-body.outputs.body }}
           releaseDraft: false
           prerelease: false
-          args: ${{ matrix.args }}
+          args: ${{ matrix.args }} ${{ env.SIGNING_ARGS }}
 
   # One checksum file for every asset, plus a signed SLSA build provenance
   # attestation covering them, so downloads can be verified with
