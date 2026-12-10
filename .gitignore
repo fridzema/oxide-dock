@@ -38,3 +38,7 @@ coverage/
 
 # Plans
 docs/plans/
+
+# Docs site (website/) build output
+website/.vitepress/cache/
+website/.vitepress/dist/

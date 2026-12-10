@@ -27,6 +27,14 @@ export default [
     },
   },
   {
-    ignores: ['dist/', 'src-tauri/target/', 'node_modules/', 'coverage/', 'src/shared/bindings/'],
+    ignores: [
+      'dist/',
+      'src-tauri/target/',
+      'node_modules/',
+      'coverage/',
+      'src/shared/bindings/',
+      'website/.vitepress/cache/',
+      'website/.vitepress/dist/',
+    ],
   },
 ]

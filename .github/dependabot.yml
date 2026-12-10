@@ -17,6 +17,14 @@ updates:
       - dependency-name: typescript
         update-types: [version-update:semver-major]
 
+  - package-ecosystem: bun
+    directory: /website
+    schedule:
+      interval: monthly
+    groups:
+      website:
+        patterns: ['*']
+
   - package-ecosystem: cargo
     directory: /src-tauri
     schedule:

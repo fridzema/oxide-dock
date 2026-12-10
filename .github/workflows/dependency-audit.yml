@@ -6,13 +6,13 @@ on:
   push:
     branches: [main]
     paths:
-      - 'bun.lock'
-      - 'package.json'
+      - '**/bun.lock'
+      - '**/package.json'
   pull_request:
     branches: [main]
     paths:
-      - 'bun.lock'
-      - 'package.json'
+      - '**/bun.lock'
+      - '**/package.json'
 
 jobs:
   npm-audit:
@@ -24,4 +24,11 @@ jobs:
       - uses: oven-sh/setup-bun@v2
 
       - name: Audit frontend dependencies
+        run: bun audit
+
+      # The docs site keeps its own lockfile. The folder is template-only, so
+      # the step skips itself in apps made with bootstrap.
+      - name: Audit docs site dependencies
+        if: hashFiles('website/bun.lock') != ''
+        working-directory: website
         run: bun audit
