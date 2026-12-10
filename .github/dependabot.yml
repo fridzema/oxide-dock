@@ -1,6 +1,6 @@
 version: 2
 updates:
-  - package-ecosystem: npm
+  - package-ecosystem: bun
     directory: /
     schedule:
       interval: weekly
@@ -10,9 +10,10 @@ updates:
       production-dependencies:
         dependency-type: production
     ignore:
-      # vue-tsc 3.3.x resolves the compiler via `typescript/lib/tsc`, which
-      # TypeScript 7 no longer exports, so a major bump breaks both the type
-      # check and the build. Drop this once vue-tsc supports TypeScript 7.
+      # TypeScript 7 ships no JS compiler API (its package exports only
+      # `lib/version.cjs` and `unstable/*`). vue-tsc 3.4.x still needs that API
+      # through @volar/typescript, and @typescript-eslint/parser 8.x peers on
+      # `typescript <6.1.0`. Drop this once both support TypeScript 7.
       - dependency-name: typescript
         update-types: [version-update:semver-major]
 

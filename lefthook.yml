@@ -11,7 +11,8 @@ pre-commit:
       run: bunx eslint {staged_files}
     biome:
       glob: '*.{js,ts,vue,css,json}'
-      run: bunx biome check {staged_files}
+      # Staged files Biome ignores (e.g. src-tauri/gen/schemas) otherwise fail the hook.
+      run: bunx biome check --no-errors-on-unmatched {staged_files}
     # Clippy requires whole-crate context — runs full check even for single-file changes.
     # To skip pre-commit hooks: LEFTHOOK=0 git commit -m "message"
     clippy:
