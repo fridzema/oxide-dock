@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.0](https://github.com/fridzema/oxide-dock/compare/oxidedock-v0.9.3...oxidedock-v0.10.0) (2026-12-10)
+
+
+### Features
+
+* **bench:** measure Tauri against an equivalent Electron app ([747922d](https://github.com/fridzema/oxide-dock/commit/747922d054bfc23871a7a2572bea1d2a06734ce6))
+* **bootstrap:** record the template origin in .oxidedock.json ([16337b0](https://github.com/fridzema/oxide-dock/commit/16337b01dbaff20b7af48ebf2f392153343ed976))
+* **ipc:** generate payload types from Rust with ts-rs and demo the bridge ([924ae50](https://github.com/fridzema/oxide-dock/commit/924ae5008c7385fb8838f11fd5207853ace54eb9))
+* **recipes:** add single-instance, deep-link, sqlite, i18n and shadcn recipes ([6e1ece2](https://github.com/fridzema/oxide-dock/commit/6e1ece206eabd501ff49c222c5ad3f5952b2fe49))
+* **template:** add make template-update to pull in new template versions ([63904e9](https://github.com/fridzema/oxide-dock/commit/63904e90cb45cb62f205451918315d2564bd3dbe))
+
+
+### Bug Fixes
+
+* **bootstrap:** drop the docs site and benchmark ignore rules with their folders ([ed71943](https://github.com/fridzema/oxide-dock/commit/ed71943c5228c749ef91d534dd12e15715450c0a))
+* **bootstrap:** rename the whole template and verify it in CI ([401c3f7](https://github.com/fridzema/oxide-dock/commit/401c3f729052b76c695d50fda40de3036d3b6fda))
+* **template:** allow untracked build output when starting an update ([3955d38](https://github.com/fridzema/oxide-dock/commit/3955d3821aa9105030089e9bf38a39df4c0fd090))
+* **test-app:** allow a slow first app launch and refresh apt lists ([c9a5ae0](https://github.com/fridzema/oxide-dock/commit/c9a5ae08a7938deb106834114654baaf0be3a3d9))
+
 ## [0.9.3](https://github.com/fridzema/oxide-dock/compare/oxidedock-v0.9.2...oxidedock-v0.9.3) (2026-12-10)
 
 
