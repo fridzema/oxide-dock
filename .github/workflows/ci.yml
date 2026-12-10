@@ -135,9 +135,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-tauri
 
-      - name: Install WebKitWebDriver
+      - name: Install WebKitWebDriver and Xvfb
         if: runner.os == 'Linux'
-        run: sudo apt-get install -y webkit2gtk-driver
+        run: sudo apt-get install -y webkit2gtk-driver xvfb
       # msedgedriver must match the installed WebView2, not Edge, so fetch it
       # with Tauri's helper instead of using the runner's preinstalled driver.
       - name: Install msedgedriver
