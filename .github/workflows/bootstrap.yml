@@ -1,0 +1,45 @@
+name: Bootstrap
+
+# `make bootstrap` is the first thing anyone using the template runs, so it is
+# exercised like any other feature: rename the template to a sample app, insist
+# that nothing still says OxideDock (--strict), then run the checks a new app
+# would run. bootstrap.ts deletes this workflow from apps it creates.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-tauri
+
+      - name: Bootstrap a sample app
+        run: >-
+          bun scripts/bootstrap.ts --strict
+          --name "Acme Notes" --package acme-notes
+          --identifier com.acme.notes --version 0.1.0
+
+      # The renamed bun.lock and Cargo.lock must still match their manifests.
+      - name: Lockfile unchanged by install
+        run: bun install --frozen-lockfile
+      - name: Lint
+        run: bun run lint
+      - name: Type check
+        run: bun run typecheck
+      - name: Vitest
+        run: bun run test:unit
+      - name: Rust tests
+        run: cd src-tauri && cargo test --locked

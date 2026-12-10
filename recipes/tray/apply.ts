@@ -12,7 +12,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { addCargoFeatures, insertAtMarker, log, repoRoot } from '../_lib/apply'
+import { addCargoFeatures, insertAtMarker, log, productName, repoRoot } from '../_lib/apply'
 
 const LIB_RS = 'src-tauri/src/lib.rs'
 const FEATURES = ['tray-icon', 'image-png']
@@ -45,7 +45,7 @@ let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
 let menu = Menu::with_items(app, &[&quit])?;
 
 let mut tray = TrayIconBuilder::with_id("main")
-    .tooltip("OxideDock")
+    .tooltip(${JSON.stringify(productName())})
     .menu(&menu)
     .show_menu_on_left_click(true)
     .on_menu_event(|app, event| {

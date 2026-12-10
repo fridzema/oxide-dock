@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 import HomePage from '../../src/pages/HomePage.vue'
+import { APP_NAME } from '../../src/shared/app'
 import { useCounterStore } from '../../src/stores/counter'
 
 const componentStubs = {
@@ -30,7 +31,7 @@ describe('HomePage', () => {
 
   it('renders hero section', () => {
     const wrapper = mountPage()
-    expect(wrapper.text()).toContain('OxideDock')
+    expect(wrapper.text()).toContain(APP_NAME)
     expect(wrapper.text()).toContain('Raw speed, refined desktop')
   })
 

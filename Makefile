@@ -42,7 +42,7 @@ help:
 	@echo "Setup & Bootstrap:"
 	@echo "  check          Verify prerequisites are installed"
 	@echo "  setup          Install dependencies (runs check first)"
-	@echo "  bootstrap      Rename project via scripts/bootstrap.sh"
+	@echo "  bootstrap      Rename the template to your own app"
 	@echo ""
 	@echo "CI & Cleanup:"
 	@echo "  ci             Run full CI pipeline"
@@ -149,9 +149,10 @@ setup: check
 	@echo "Optional: cargo install cargo-audit    (for make rust-audit)"
 	@echo "Optional: cargo install cargo-llvm-cov (for make rust-coverage)"
 
+# Pass flags through ARGS to skip the prompts, e.g.
+# make bootstrap ARGS='--name "My App" --package my-app --identifier com.example.myapp'
 bootstrap:
-	@test -f scripts/bootstrap.sh || { echo "scripts/bootstrap.sh not found"; exit 1; }
-	bash scripts/bootstrap.sh
+	bun scripts/bootstrap.ts $(ARGS)
 
 clean:
 	rm -rf node_modules dist

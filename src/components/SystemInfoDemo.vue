@@ -26,9 +26,9 @@ onMounted(() => {
 
 const status = ref<{ message: string; error: boolean } | null>(null)
 
-async function openGitHub() {
+async function openDocs() {
   try {
-    await openUrl('https://github.com/fridzema/oxide-dock')
+    await openUrl('https://v2.tauri.app')
     status.value = { message: 'Opened in browser!', error: false }
   } catch (e) {
     status.value = { message: formatError(e), error: true }
@@ -66,9 +66,9 @@ async function openGitHub() {
     </div>
     <button
       class="rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 active:scale-95 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
-      @click="openGitHub"
+      @click="openDocs"
     >
-      Open GitHub Repo
+      Open Tauri Docs
     </button>
     <p
       v-if="status"

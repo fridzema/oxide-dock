@@ -3,6 +3,7 @@ import ClipboardDemo from '../components/ClipboardDemo.vue'
 import FileDialogDemo from '../components/FileDialogDemo.vue'
 import NotificationDemo from '../components/NotificationDemo.vue'
 import SystemInfoDemo from '../components/SystemInfoDemo.vue'
+import { APP_NAME } from '../shared/app'
 import { useCounterStore } from '../stores/counter'
 
 const counter = useCounterStore()
@@ -15,15 +16,15 @@ const techStack = ['Tauri v2', 'Vue 3', 'TypeScript', 'Tailwind CSS v4', 'Pinia'
     <!-- Hero Section -->
     <section class="flex flex-col items-center gap-4 text-center">
       <div class="flex items-center gap-4">
-        <img src="/icon.svg" alt="OxideDock logo" class="size-16" />
+        <img src="/icon.svg" :alt="`${APP_NAME} logo`" class="size-16" />
         <h1
           class="bg-gradient-to-r from-blue-600 to-violet-600 bg-clip-text text-5xl font-extrabold tracking-tight text-transparent dark:from-blue-400 dark:to-violet-400"
         >
-          OxideDock
+          {{ APP_NAME }}
         </h1>
       </div>
       <p class="max-w-md text-lg text-gray-600 dark:text-gray-400">
-        Raw speed, refined desktop. OxideDock is powered by
+        Raw speed, refined desktop. {{ APP_NAME }} is powered by
         <span class="font-medium text-gray-900 dark:text-gray-200">Tauri</span>,
         <span class="font-medium text-gray-900 dark:text-gray-200">Vue</span>, and
         <span class="font-medium text-gray-900 dark:text-gray-200">TypeScript</span>.

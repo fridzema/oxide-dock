@@ -2,6 +2,7 @@ import { getVersion } from '@tauri-apps/api/app'
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AboutPage from '../../src/pages/AboutPage.vue'
+import { APP_NAME } from '../../src/shared/app'
 
 vi.mock('@tauri-apps/api/app', () => ({
   getVersion: vi.fn().mockResolvedValue('1.2.3'),
@@ -14,7 +15,7 @@ describe('AboutPage', () => {
   it('renders title and description', async () => {
     const wrapper = mount(AboutPage)
     await flushPromises()
-    expect(wrapper.text()).toContain('About OxideDock')
+    expect(wrapper.text()).toContain(`About ${APP_NAME}`)
     expect(wrapper.text()).toContain('desktop application foundation')
     expect(wrapper.text()).toContain('v1.2.3')
   })

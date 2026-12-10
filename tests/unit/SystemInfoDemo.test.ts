@@ -62,15 +62,15 @@ describe('SystemInfoDemo', () => {
     expect(wrapper.text()).toContain('Requires Tauri runtime')
   })
 
-  it('opens GitHub and shows success', async () => {
+  it('opens the Tauri docs and shows success', async () => {
     vi.mocked(openUrl).mockResolvedValue(undefined)
     const wrapper = mount(SystemInfoDemo)
 
-    const ghButton = wrapper.findAll('button').find((b) => b.text().includes('Open GitHub'))!
+    const ghButton = wrapper.findAll('button').find((b) => b.text().includes('Open Tauri Docs'))!
     await ghButton.trigger('click')
     await flushPromises()
 
-    expect(openUrl).toHaveBeenCalledWith('https://github.com/fridzema/oxide-dock')
+    expect(openUrl).toHaveBeenCalledWith('https://v2.tauri.app')
     expect(wrapper.find('[role="status"]').text()).toBe('Opened in browser!')
     expect(wrapper.find('[role="status"]').classes()).toContain('text-green-500')
   })
@@ -79,7 +79,7 @@ describe('SystemInfoDemo', () => {
     vi.mocked(openUrl).mockRejectedValue(new Error('Open failed'))
     const wrapper = mount(SystemInfoDemo)
 
-    const ghButton = wrapper.findAll('button').find((b) => b.text().includes('Open GitHub'))!
+    const ghButton = wrapper.findAll('button').find((b) => b.text().includes('Open Tauri Docs'))!
     await ghButton.trigger('click')
     await flushPromises()
 

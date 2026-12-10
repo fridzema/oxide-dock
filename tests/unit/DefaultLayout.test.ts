@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 import { useDarkMode } from '../../src/composables/useDarkMode'
 import DefaultLayout from '../../src/layouts/DefaultLayout.vue'
+import { APP_NAME } from '../../src/shared/app'
 
 vi.mock('../../src/composables/useDarkMode', () => ({
   useDarkMode: vi.fn(),
@@ -34,7 +35,7 @@ describe('DefaultLayout', () => {
 
   it('renders nav with logo and links', () => {
     const wrapper = mount(DefaultLayout, { global: { stubs: routerStubs } })
-    expect(wrapper.text()).toContain('OxideDock')
+    expect(wrapper.text()).toContain(APP_NAME)
     expect(wrapper.find('a[href="/about"]').text()).toBe('About')
   })
 

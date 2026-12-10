@@ -7,7 +7,7 @@ import { formatJson } from '../../recipes/_lib/apply'
 // capabilities/default.json to zero bytes, with the recipe still exiting 0.
 // `formatJson` must only ever return a string it has confirmed parses as JSON.
 
-const VALUE = { name: 'oxidedock', dependencies: { vue: '^3.5.41' } }
+const VALUE = { name: 'my-app', dependencies: { vue: '^3.5.41' } }
 
 const BROKEN_FORMATTERS: Record<string, (filePath: string, input: string) => string> = {
   'prints nothing': () => '',
@@ -42,7 +42,7 @@ describe('formatJson', () => {
   }
 
   it('keeps formatter output that is valid JSON', () => {
-    const formatted = '{ "name": "oxidedock", "dependencies": { "vue": "^3.5.41" } }\n'
+    const formatted = '{ "name": "my-app", "dependencies": { "vue": "^3.5.41" } }\n'
     expect(formatJson('package.json', VALUE, () => formatted)).toBe(formatted)
   })
 
