@@ -1,0 +1,30 @@
+name: Dependabot auto-merge
+
+# Queues Dependabot patch updates for auto-merge. GitHub merges them only once
+# every required status check on main has passed, so this relies on the
+# ruleset that marks the CI checks as required: without required checks,
+# `gh pr merge --auto` merges immediately, even with CI red or pending.
+# Minor and major updates still wait for a person.
+
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  automerge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@v3
+
+      - name: Queue patch updates for auto-merge
+        if: steps.metadata.outputs.update-type == 'version-update:semver-patch'
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
