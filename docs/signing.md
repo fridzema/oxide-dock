@@ -70,7 +70,7 @@ Using a classic OV/EV certificate or Azure Key Vault instead? See Tauri's
 
 ## Checking the result
 
-- macOS: `codesign -dv --verbose=4 OxideDock.app` and `spctl -a -vv OxideDock.app`
+- macOS: `codesign -dv --verbose=4 "My App.app"` and `spctl -a -vv "My App.app"`
 - Windows: right-click the installer → **Properties → Digital Signatures**
 - Every release also ships `SHA256SUMS` and a build provenance attestation:
   `gh attestation verify <file> -R <owner>/<repo>`
