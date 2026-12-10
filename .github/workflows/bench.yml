@@ -22,7 +22,7 @@ jobs:
       - uses: ./.github/actions/setup-tauri
 
       - name: Install Xvfb and Electron's runtime libraries
-        run: sudo apt-get install -y xvfb libnss3 libgbm1 libasound2
+        run: sudo apt-get update && sudo apt-get install -y xvfb libnss3 libgbm1 libasound2
 
       - name: Build both apps and measure
         run: xvfb-run -a bench/run.sh
