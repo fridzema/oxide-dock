@@ -24,8 +24,21 @@ const TEMPLATE = {
   identifier: 'com.oxidedock.desktop',
 }
 
-/** Links back to the template are attribution, not leftovers. */
-const TEMPLATE_LINKS = ['github.com/fridzema/oxide-dock', 'fridzema.github.io/oxide-dock']
+/**
+ * Intended mentions, not leftovers: links back to the template, and the origin
+ * file that template updates read.
+ */
+const TEMPLATE_LINKS = [
+  'github.com/fridzema/oxide-dock',
+  'fridzema.github.io/oxide-dock',
+  '.oxidedock.json',
+]
+
+/** Where `make template-update` fetches new template versions from. */
+const TEMPLATE_URL = 'https://github.com/fridzema/oxide-dock'
+
+/** Records which template version an app came from; read by scripts/template-update.ts. */
+const ORIGIN_FILE = '.oxidedock.json'
 
 /** Files and folders that belong to the OxideDock project, not to an app built from it. */
 const TEMPLATE_ONLY = [
@@ -35,6 +48,7 @@ const TEMPLATE_ONLY = [
   'docs/superpowers',
   'website',
   'tests/unit/readme-versions.test.ts',
+  'tests/template-update',
   '.github/workflows/bench.yml',
   '.github/workflows/bootstrap.yml',
   '.github/workflows/pages.yml',
@@ -43,7 +57,13 @@ const TEMPLATE_ONLY = [
 ]
 
 /** Paths the leftover scan skips: tooling that is about the template by design. */
-const SCAN_EXEMPT = [/^recipes\//, /^scripts\/bootstrap\.ts$/]
+const SCAN_EXEMPT = [
+  /^recipes\//,
+  /^scripts\/(bootstrap|template-update)\.ts$/,
+  /^tests\/unit\/template-update\.test\.ts$/,
+  /^\.oxidedock\.json$/,
+  /^\.github\/workflows\/template-update\.yml$/,
+]
 
 type Answers = { name: string; pkg: string; identifier: string; version: string }
 
@@ -222,6 +242,33 @@ function rename({ name, pkg, identifier, version }: Answers): void {
   writeFileSync(path('README.md'), appReadme(name))
 }
 
+/**
+ * The template commit this checkout is, or null when it has local changes or no
+ * history: template-update then finds the base by other means.
+ */
+function templateCommit(): string | null {
+  try {
+    const git = (...args: string[]) =>
+      execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8' }).trim()
+    return git('status', '--porcelain') === '' ? git('rev-parse', 'HEAD') : null
+  } catch {
+    return null
+  }
+}
+
+/** Written last-but-one, so a failed rename never leaves an origin file behind. */
+function writeOrigin({ name, pkg, identifier }: Answers, version: string, commit: string | null) {
+  const origin = {
+    template: TEMPLATE_URL,
+    version,
+    commit,
+    answers: { name, package: pkg, identifier },
+    // Paths template-update never merges: every app makes these its own.
+    keep: ['README.md', 'CHANGELOG.md', 'src-tauri/icons/**'],
+  }
+  writeFileSync(path(ORIGIN_FILE), formatJson(ORIGIN_FILE, origin))
+}
+
 function appReadme(name: string): string {
   return `# ${name}
 
@@ -243,6 +290,14 @@ and coding agents alike.
 
 Optional features are scripted recipes, such as \`make add-tray\` or \`make add-updater\`. See
 \`recipes/README.md\` for the full list.
+
+## Template updates
+
+\`make template-update\` merges newer versions of the
+[template](https://github.com/fridzema/oxide-dock) into this app, keeping your changes; conflicts
+show up as normal git conflicts. \`.oxidedock.json\` records which version the app is on. The
+\`Template update\` workflow does the same weekly and opens a pull request when a
+\`TEMPLATE_UPDATE_TOKEN\` secret is set.
 `
 }
 
@@ -295,10 +350,15 @@ function leftovers(): string[] {
 
 const { answers, strict } = parseAnswers()
 ensureTemplate()
+const origin = {
+  version: (JSON.parse(read('package.json')) as { version: string }).version,
+  commit: templateCommit(),
+}
 
 console.log(`Bootstrapping ${TEMPLATE.name} → ${answers.name} (${answers.pkg}) v${answers.version}`)
 rename(answers)
 removeTemplateOnlyFiles()
+writeOrigin(answers, origin.version, origin.commit)
 
 const remaining = leftovers()
 if (remaining.length > 0) {
