@@ -267,7 +267,14 @@ Create locale files in `src/locales/` and register the plugin in `src/main.ts`.
 
 ### Code Signing
 
-Follow the [Tauri code signing guide](https://v2.tauri.app/distribute/sign/) to set up signing for macOS and Windows distribution.
+Release builds sign themselves once the secrets exist, and stay unsigned until then:
+
+- **macOS** — Developer ID signing plus notarization: `APPLE_CERTIFICATE`,
+  `APPLE_CERTIFICATE_PASSWORD`, and either `APPLE_ID` / `APPLE_PASSWORD` / `APPLE_TEAM_ID` or an
+  App Store Connect API key
+- **Windows** — Azure Artifact Signing: six `AZURE_*` secrets
+
+[`docs/signing.md`](docs/signing.md) lists every secret and how to create it.
 
 ## Built with OxideDock
 
