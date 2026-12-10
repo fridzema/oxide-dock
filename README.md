@@ -38,7 +38,7 @@ Starting a Tauri app from scratch means wiring up routing, state management, tes
 - **VueUse** — essential Vue composables
 - **Vitest** — fast unit and component testing
 - **Playwright** — e2e testing against the web frontend
-- **tauri-driver** — a WebDriver smoke test of the built app on Linux and Windows
+- **tauri-driver** — a WebDriver smoke test of the built app, gating CI on Linux
 - **Recipes** — tray, updater, deep links, SQLite, i18n, shadcn-vue and more, one command each
 - **ESLint** — flat config with Vue 3 rules
 - **Biome** — fast formatting and linting
@@ -135,7 +135,7 @@ oxidedock/
 | `make test`       | Run all tests            |
 | `make test-unit`  | Run Vitest unit tests    |
 | `make test-e2e`   | Run Playwright e2e tests |
-| `make test-app`   | Smoke-test the built app (Linux, Windows) |
+| `make test-app`   | Smoke-test the built app (Linux)          |
 | `make test-watch` | Run Vitest in watch mode |
 
 ### Rust
@@ -235,7 +235,7 @@ Runs on every push to `main` and on pull requests:
 1. **Lint** — ESLint, Biome check, TypeScript type check
 2. **Rust Lint** — Clippy + Rustfmt (Linux only)
 3. **Test** — Vitest unit tests, Playwright e2e (chromium), Rust tests on all platforms with coverage on Linux
-4. **Real app** — the debug binary driven through tauri-driver on Linux and Windows (`tests/app/smoke.ts`)
+4. **Real app** — the debug binary driven through tauri-driver (`tests/app/smoke.ts`); required on Linux, experimental on Windows
 5. **Build** — Linux smoke build (main branch only); full cross-platform build happens at release time
 
 Alongside it: `bootstrap.yml` renames the template (`scripts/bootstrap.ts --strict`) and runs the

@@ -16,7 +16,7 @@ against each project's repository on **2026-12-10**. If a row is wrong or out of
 | Unit tests | Vitest, 100% coverage gate | Vitest | — | — |
 | Rust tests in CI | 3 OSes, 100% line gate | — (CI builds the app on Linux) | — | — |
 | Browser e2e | Playwright (Chromium in CI, plus Firefox and WebKit locally) | — | — | — |
-| Real-app test | tauri-driver, Linux + Windows | — | — | — |
+| Real-app test | tauri-driver on Linux (Windows experimental) | — | — | — |
 | Typed Rust ↔ TS | ts-rs bindings + command-surface test | — | — | — |
 | Releases | release-please: merge, then every platform builds | push a tag, draft release | — | — |
 | Checksums and provenance | SHA256SUMS + attestation | — | — | — |

@@ -42,7 +42,7 @@ Prefer the Make targets; `make help` lists all of them.
 | End-to-end tests | `make test-e2e` |
 | Rust tests (also regenerates bindings) | `make rust-test` |
 | Coverage, both sides | `make coverage` |
-| Real-app smoke test (Linux, Windows) | `make test-app` |
+| Real-app smoke test (Linux) | `make test-app` |
 | Everything CI runs | `make ci` |
 
 Use Bun for every JavaScript task (`bun add`, `bun run`, `bunx`). Never npm, yarn or pnpm: the
@@ -75,7 +75,7 @@ lockfile is `bun.lock`.
 
 Run `make lint`, `make format-check`, `bun run typecheck`, `bun run test:unit:coverage`,
 `make rust-test` and `make rust-coverage`. Touching the UI or IPC: also `make test-e2e`, and
-`make test-app` on Linux or Windows.
+`make test-app` on Linux.
 
 ## Releases
 

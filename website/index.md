@@ -23,7 +23,7 @@ features:
   - title: Typed Rust bridge
     details: Payload types are generated from Rust with ts-rs, and a test fails the build when a command is defined, registered and declared in only some of its three places.
   - title: Tested like a product
-    details: 100% coverage gates on Vue and Rust, Playwright end to end, and a WebDriver smoke test that drives the real app binary on Linux and Windows.
+    details: 100% coverage gates on Vue and Rust, Playwright end to end, and a WebDriver smoke test that drives the real app binary on Linux.
   - title: Recipes, not bloat
     details: Tray, updater, deep links, SQLite, i18n, shadcn-vue and more, each one command away. Every recipe is applied, linted, tested and built in CI.
   - title: Releases on merge

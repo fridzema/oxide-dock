@@ -29,7 +29,7 @@ different project. The template stays focused on desktop.
 ## Why does `make test-app` skip macOS?
 
 tauri-driver needs a WebDriver for the system webview, and Apple does not ship one for WKWebView.
-The smoke test runs on Linux and Windows in CI; the macOS build is still compiled and tested by
+The smoke test gates CI on Linux; the macOS build is still compiled and tested by
 `cargo test` and the release build.
 
 ## Can I remove the demo components?
