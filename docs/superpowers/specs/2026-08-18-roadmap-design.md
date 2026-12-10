@@ -4,6 +4,19 @@
 **Status:** Approved
 **Scope:** Product direction, feature bets, and growth strategy for the next ~12 months
 
+## Progress (2026-12-10)
+
+| Item | State |
+| --- | --- |
+| Phase 0 | Done. Listed in awesome-tauri; the "Show what you built" discussion exists but is not pinned. The README now has the demo GIF and star history; `homepageUrl` moves to the docs site once it is live. |
+| 1a. IPC drift guard | Done, and extended: payload types (`AppError`, `AppInfo`) are generated with ts-rs, a test-only dev-dependency, and CI fails on stale bindings. tauri-specta stays rejected for the reasons below. |
+| 1b. Recipes | All eight initial recipes ship as TypeScript (`apply.ts`), not shell. Pull requests apply each one and run lint, type check, coverage, clippy, `cargo test` and an idempotency check; the nightly runs `make ci` per recipe. |
+| 1c. Agent affordances | `AGENTS.md`, with `CLAUDE.md` importing it. `.cursor/rules` skipped: Cursor reads `AGENTS.md`. |
+| 1d. DX polish | Rust debugging config done. Not yet: hot-reload docs, published CI timings. |
+| Also shipped | A tested `make bootstrap` (CI renames the template with `--strict`), automatic release builds with SHA256SUMS and provenance, secret-gated signing, and a tauri-driver smoke test of the real app on Linux and Windows. |
+| Phase 2 | Docs site, comparison and benchmark harness built; publishing and the first benchmark run wait on GitHub Pages and a merge. Cold start time was dropped from the benchmarks: on shared CI runners it is noise. Launch not started. |
+| Phase 3 | Dependabot auto-merge for patch bumps built; it needs required checks on `main` first. |
+
 ## Context
 
 OxideDock is a Rust + Vue 3 + Tauri v2 desktop starter template. As of 2026-08-18:

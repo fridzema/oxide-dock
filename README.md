@@ -10,8 +10,10 @@ Raw speed, refined desktop.
 
 OxideDock is a Rust + Vue 3 desktop starter built on Tauri v2 — native performance, polished DX, ship-ready apps.
 
+**Docs: [fridzema.github.io/oxide-dock](https://fridzema.github.io/oxide-dock/)**
+
 <p align="center">
-  <img src=".art/screens/screen.png" alt="OxideDock screenshot" width="700" />
+  <img src=".art/screens/demo.gif" alt="The OxideDock app: a Pinia counter, a typed Rust command answering, and the light and dark themes" width="700" />
 </p>
 
 ## Why OxideDock?
@@ -19,7 +21,8 @@ OxideDock is a Rust + Vue 3 desktop starter built on Tauri v2 — native perform
 Starting a Tauri app from scratch means wiring up routing, state management, testing, linting, CI/CD, and release pipelines yourself. OxideDock gives you all of that out of the box so you can skip the boilerplate and start building your app from day one.
 
 - **Production-ready defaults** — linting, formatting, testing, and CI all preconfigured
-- **Cross-platform releases** — push a tag and get Linux, macOS, and Windows binaries
+- **Proven in CI** — the bootstrap rename, every recipe and the real app binary are tested on every pull request
+- **Cross-platform releases** — merge the release PR and get Linux, macOS, and Windows builds with checksums and provenance
 - **One command** — `make dev` and you're running
 
 ## Features
@@ -28,13 +31,15 @@ Starting a Tauri app from scratch means wiring up routing, state management, tes
 - **Vue 3** — reactive frontend with Composition API
 - **Vite** — fast dev server and build tool
 - **TypeScript** — type-safe frontend and configuration
-- **Guarded IPC** — a test fails the build if Rust commands and the TypeScript layer drift apart
+- **Guarded IPC** — payload types generated from Rust with ts-rs, and a test fails the build if commands drift apart
 - **Tailwind CSS v4** — utility-first styling with Vite plugin
 - **Vue Router** — client-side routing
 - **Pinia** — type-safe state management
 - **VueUse** — essential Vue composables
 - **Vitest** — fast unit and component testing
 - **Playwright** — e2e testing against the web frontend
+- **tauri-driver** — a WebDriver smoke test of the built app on Linux and Windows
+- **Recipes** — tray, updater, deep links, SQLite, i18n, shadcn-vue and more, one command each
 - **ESLint** — flat config with Vue 3 rules
 - **Biome** — fast formatting and linting
 - **Clippy + Rustfmt** — Rust linting and formatting
@@ -75,12 +80,15 @@ make dev
 oxidedock/
 ├── .github/workflows/     # CI and release pipelines
 ├── .vscode/               # Editor settings and extensions
+├── recipes/               # Scripted feature installs (make add-<name>)
+├── scripts/               # bootstrap.ts (make bootstrap)
 ├── src/                   # Vue 3 frontend
 │   ├── components/        # Reusable components
 │   ├── composables/       # Shared composables
 │   ├── layouts/           # Layout components
 │   ├── pages/             # Route views
 │   ├── router/            # Vue Router configuration
+│   ├── shared/            # Typed IPC wrappers and generated Rust bindings
 │   ├── stores/            # Pinia stores
 │   ├── App.vue            # Root component
 │   ├── main.ts            # App entry point
@@ -92,7 +100,9 @@ oxidedock/
 │   └── tauri.conf.json    # Tauri configuration
 ├── tests/
 │   ├── unit/              # Vitest unit tests
-│   └── e2e/               # Playwright e2e tests
+│   ├── e2e/               # Playwright e2e tests
+│   └── app/               # tauri-driver smoke test of the built app
+├── AGENTS.md              # Layout and rules, for people and coding agents
 ├── Makefile               # Task runner
 ├── lefthook.yml           # Git hooks
 └── README.md
@@ -125,6 +135,7 @@ oxidedock/
 | `make test`       | Run all tests            |
 | `make test-unit`  | Run Vitest unit tests    |
 | `make test-e2e`   | Run Playwright e2e tests |
+| `make test-app`   | Smoke-test the built app (Linux, Windows) |
 | `make test-watch` | Run Vitest in watch mode |
 
 ### Rust
@@ -146,6 +157,13 @@ oxidedock/
 | `make ci`        | Run full CI pipeline locally       |
 | `make coverage`  | Run all coverage (Rust + Vue)      |
 | `make clean`     | Remove build artifacts             |
+
+### Docs Site
+
+| Command           | Description                                   |
+| ----------------- | --------------------------------------------- |
+| `make docs-dev`   | Serve the docs site (`website/`) locally      |
+| `make docs-build` | Build the docs site; fails on dead links      |
 
 ## Tech Stack
 
@@ -217,8 +235,13 @@ Runs on every push to `main` and on pull requests:
 1. **Lint** — ESLint, Biome check, TypeScript type check
 2. **Rust Lint** — Clippy + Rustfmt (Linux only)
 3. **Test** — Vitest unit tests, Playwright e2e (chromium), Rust tests on all platforms with coverage on Linux
-4. **Audit** — `cargo audit` runs daily and on Cargo dependency changes (separate workflow)
+4. **Real app** — the debug binary driven through tauri-driver on Linux and Windows (`tests/app/smoke.ts`)
 5. **Build** — Linux smoke build (main branch only); full cross-platform build happens at release time
+
+Alongside it: `bootstrap.yml` renames the template (`scripts/bootstrap.ts --strict`) and runs the
+renamed app's checks, `recipes.yml` applies every recipe, `pages.yml` builds the docs site, and
+`dependency-audit.yml` and `cargo-audit.yml` run daily. `bench.yml` measures Tauri against Electron
+monthly. Dependabot patch updates merge themselves once the required checks pass.
 
 ### Release Pipeline
 
@@ -250,9 +273,9 @@ Check release status with `make release-status`.
 
 ### Change App Name and Icon
 
-1. Update `name` in `package.json`
-2. Update `productName` in `src-tauri/tauri.conf.json`
-3. Replace icons in `src-tauri/icons/` (use `bun tauri icon /path/to/icon.png`)
+1. Run `make bootstrap`: it renames the app everywhere, resets the version and changelog, and
+   removes what only the template needs
+2. Replace the icons in `src-tauri/icons/` with `bun tauri icon /path/to/icon.png`
 
 ### Add a UI Component Library
 
@@ -298,6 +321,10 @@ Built something with OxideDock? Open a PR to add it here.
 4. Run `make ci` to verify everything passes
 5. Commit with a descriptive message
 6. Push and open a pull request
+
+## Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=fridzema/oxide-dock&type=Date)](https://star-history.com/#fridzema/oxide-dock&Date)
 
 ## Contributors
 
