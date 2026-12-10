@@ -1,0 +1,147 @@
+name: Template update
+
+# Apps made from the template: once a week, merge the newest template release
+# into the app (scripts/template-update.ts) and open a pull request with it.
+# Does nothing in a repository without .oxidedock.json, such as the template.
+#
+# Needs a TEMPLATE_UPDATE_TOKEN secret: a fine-grained token for this repository
+# with Contents, Pull requests and Workflows set to read and write. GITHUB_TOKEN
+# cannot push changes to workflow files, and pull requests it opens do not run CI.
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      to:
+        description: Template tag, branch or commit (default newest release)
+        required: false
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    outputs:
+      status: ${{ steps.update.outputs.status }}
+      target: ${{ steps.update.outputs.target }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Only in apps made from the template
+        id: gate
+        run: |
+          if [ -f .oxidedock.json ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No .oxidedock.json, nothing to update."
+          fi
+
+      - if: steps.gate.outputs.enabled
+        uses: ./.github/actions/setup-tauri
+
+      - name: Merge the template update
+        id: update
+        if: steps.gate.outputs.enabled
+        env:
+          TO: ${{ inputs.to }}
+        run: |
+          set +e
+          bun scripts/template-update.ts ${TO:+--to "$TO"} | tee update.log
+          code=${PIPESTATUS[0]}
+          set -e
+          if [ "$code" -eq 2 ]; then
+            {
+              echo "## Template update needs a hand"
+              echo
+              echo "The update conflicts with changes in this app. Run it locally:"
+              echo
+              echo '```'
+              echo "make template-update${TO:+ ARGS=--to=$TO}"
+              echo '```'
+              echo
+              echo '```'
+              cat update.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$code"
+
+      - name: Save the change
+        if: steps.update.outputs.status == 'updated'
+        run: git diff --cached --binary HEAD > template-update.patch
+
+      - if: steps.update.outputs.status == 'updated'
+        uses: actions/upload-artifact@v7
+        with:
+          name: template-update
+          path: template-update.patch
+          retention-days: 7
+
+  pull-request:
+    needs: render
+    if: needs.render.outputs.status == 'updated'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      BRANCH: template-update
+      TARGET: ${{ needs.render.outputs.target }}
+    steps:
+      - name: Require TEMPLATE_UPDATE_TOKEN
+        env:
+          TOKEN: ${{ secrets.TEMPLATE_UPDATE_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Add a TEMPLATE_UPDATE_TOKEN secret (fine-grained token, this repository," \
+              "Contents, Pull requests and Workflows: read and write) to get template update pull requests."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.TEMPLATE_UPDATE_TOKEN }}
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: template-update
+
+      - name: Commit the update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git apply --index template-update.patch
+          rm template-update.patch
+          git commit -m "chore(template): update to $TARGET"
+
+      - name: Push and open the pull request
+        env:
+          GH_TOKEN: ${{ secrets.TEMPLATE_UPDATE_TOKEN }}
+        run: |
+          # Leave an open pull request alone when it already holds this exact change.
+          if git fetch --quiet origin "$BRANCH" 2>/dev/null &&
+            [ "$(git rev-parse 'HEAD^{tree}')" = "$(git rev-parse 'FETCH_HEAD^{tree}')" ]; then
+            echo "Branch $BRANCH already has this update."
+          else
+            git push --force origin "HEAD:refs/heads/$BRANCH"
+          fi
+
+          title="chore(template): update to $TARGET"
+          body="Merges template $TARGET into this app with \`make template-update\`, keeping this app's own changes. Lockfiles and generated bindings were regenerated. Review the diff, let CI run, then merge."
+          number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --title "$title" --body "$body"
+          else
+            gh pr create --head "$BRANCH" --title "$title" --body "$body"
+          fi
