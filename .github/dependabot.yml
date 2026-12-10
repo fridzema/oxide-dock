@@ -25,6 +25,14 @@ updates:
       website:
         patterns: ['*']
 
+  - package-ecosystem: bun
+    directory: /bench
+    schedule:
+      interval: monthly
+    groups:
+      bench:
+        patterns: ['*']
+
   - package-ecosystem: cargo
     directory: /src-tauri
     schedule:
