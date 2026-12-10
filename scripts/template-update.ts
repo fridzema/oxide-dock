@@ -466,7 +466,9 @@ function main(): number {
       fail('this is the template itself; template-update is for apps made from it.')
     fail(`no ${ORIGIN_FILE}. Apps made before template updates existed can run with --link once.`)
   }
-  if (git(root, 'status', '--porcelain') !== '') {
+  // Untracked files are fine (a build leaves some, such as another OS's schema); git
+  // refuses to overwrite one if the template adds the same path.
+  if (git(root, 'status', '--porcelain', '--untracked-files=no') !== '') {
     fail('commit or stash your changes first: the update must start from a clean tree.')
   }
 

@@ -75,7 +75,7 @@ step "Dry run predicts the change and touches nothing"
 (cd "$APP" && bun scripts/template-update.ts --template "$T" --dry-run) | tee "$WORK/dry.log"
 check contains "$WORK/dry.log" "Makefile"
 check contains "$WORK/dry.log" "No conflicts expected."
-check test -z "$(git -C "$APP" status --porcelain)"
+check test -z "$(git -C "$APP" status --porcelain --untracked-files=no)"
 
 step "Update without --from: the base is found from the app's first commit"
 (cd "$APP" && bun scripts/template-update.ts --template "$T") | tee "$WORK/update.log"
@@ -102,7 +102,7 @@ step "A second run is a no-op, and going back is not an update"
 check contains "$WORK/again.log" "Up to date"
 (cd "$APP" && bun scripts/template-update.ts --template "$T" --to "$BASE") | tee "$WORK/back.log"
 check contains "$WORK/back.log" "Up to date"
-check test -z "$(git -C "$APP" status --porcelain)"
+check test -z "$(git -C "$APP" status --porcelain --untracked-files=no)"
 
 step "Overlapping edits become a conflict, and --continue finishes"
 new_app other
