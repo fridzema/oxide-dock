@@ -1,6 +1,6 @@
 .PHONY: help dev dev-frontend build build-debug lint lint-fix format format-check \
 	test test-unit test-e2e test-app test-watch rust-lint rust-format rust-audit rust-test \
-	rust-coverage coverage ci check setup bootstrap clean release-status add-%
+	rust-coverage coverage ci check setup bootstrap clean release-status docs-dev docs-build add-%
 
 # Help (default target)
 help:
@@ -41,6 +41,10 @@ help:
 	@echo "  add-sqlite        Add a local SQLite database with migrations"
 	@echo "  add-i18n          Add translations with vue-i18n"
 	@echo "  add-shadcn        Prepare for shadcn-vue components"
+	@echo ""
+	@echo "Docs site (website/):"
+	@echo "  docs-dev       Serve the docs site with hot reload"
+	@echo "  docs-build     Build the docs site (fails on dead links)"
 	@echo ""
 	@echo "Release:"
 	@echo "  release-status Check for open Release PRs"
@@ -179,6 +183,14 @@ clean:
 add-%:
 	@test -d recipes/$* || { echo "Unknown recipe: $*. Available: $$(ls -d recipes/*/ | grep -v _lib | xargs -n1 basename | tr '\n' ' ')"; exit 1; }
 	bun recipes/$*/apply.ts
+
+# Docs site. It has its own package.json: VitePress 1 brings its own Vite major,
+# which cannot share the app's dependency tree.
+docs-dev:
+	cd website && bun install && bun run dev
+
+docs-build:
+	cd website && bun install --frozen-lockfile && bun run build
 
 # Release
 release-status:

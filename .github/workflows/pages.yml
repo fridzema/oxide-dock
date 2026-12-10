@@ -1,0 +1,73 @@
+name: Docs site
+
+# Builds website/ with VitePress and publishes it to GitHub Pages. The recipe
+# pages include recipes/*/README.md and the signing page includes
+# docs/signing.md, so changes there redeploy too. bootstrap.ts deletes this
+# workflow from apps it creates.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'website/**'
+      - 'recipes/**/README.md'
+      - 'recipes/README.md'
+      - 'docs/signing.md'
+      - '.github/workflows/pages.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'website/**'
+      - 'recipes/**/README.md'
+      - 'recipes/README.md'
+      - 'docs/signing.md'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # VitePress's lastUpdated reads commit dates.
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install
+        working-directory: website
+        run: bun install --frozen-lockfile
+      # Fails on dead links and missing @include files.
+      - name: Build
+        working-directory: website
+        run: bun run build
+
+      - uses: actions/configure-pages@v6
+        if: github.event_name != 'pull_request'
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
+        with:
+          path: website/.vitepress/dist
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
