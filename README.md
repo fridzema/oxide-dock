@@ -183,9 +183,14 @@ Optional features are opt-in, not preinstalled. Each one is a **recipe** — an 
 wires the feature into your checkout: dependency, plugin registration, capability, config.
 
 ```bash
-make add-window-state   # remember window size and position across restarts
-make add-tray           # system tray icon with a menu
-make add-updater        # in-app auto-updates (needs signing keys)
+make add-window-state     # remember window size and position
+make add-tray             # system tray icon with a menu
+make add-updater          # in-app auto-updates (needs signing keys)
+make add-single-instance  # a second launch focuses the running app
+make add-deep-link        # custom URL scheme (my-app://...)
+make add-sqlite           # local SQLite database with migrations
+make add-i18n             # translations with vue-i18n
+make add-shadcn           # shadcn-vue components setup
 ```
 
 Each recipe prints what it changed and points at its own README under `recipes/`. Recipes modify
@@ -195,8 +200,8 @@ change. `git checkout --` is the undo.
 ### Verified in CI
 
 `recipes.yml` applies every recipe to a clean checkout on every push and pull request, then runs
-ESLint, Biome, the TypeScript type check, the Vitest suite, `cargo clippy -- -D warnings` and
-`cargo test` against the result. It applies the recipe a second time and fails if that produces any
+ESLint, Biome, the TypeScript type check, the Vitest suite with its 100% coverage gate,
+`cargo clippy -- -D warnings` and `cargo test` against the result. It applies the recipe a second time and fails if that produces any
 diff, so a recipe that stops being idempotent cannot land.
 
 Pull requests deliberately skip the app build to keep the feedback loop short. `recipes-nightly.yml`
@@ -252,20 +257,19 @@ Check release status with `make release-status`.
 ### Add a UI Component Library
 
 ```bash
-# Shadcn Vue
-bunx shadcn-vue@latest init
-
-# Or PrimeVue
-bun add primevue
+make add-shadcn                      # alias, theme tokens, cn(), components.json
+bunx shadcn-vue@latest add button    # then add components as you need them
 ```
+
+Prefer another library? Install it the usual way, e.g. `bun add primevue`.
 
 ### Add Internationalization
 
 ```bash
-bun add vue-i18n
+make add-i18n
 ```
 
-Create locale files in `src/locales/` and register the plugin in `src/main.ts`.
+Sets up vue-i18n with an English message file in `src/locales/` and installs it in `src/main.ts`.
 
 ### Code Signing
 

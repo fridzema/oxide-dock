@@ -10,32 +10,16 @@
  * Safe to run twice.
  */
 
-import { readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { addCargoFeatures, insertAtMarker, log, productName, repoRoot } from '../_lib/apply'
+import {
+  addCargoFeatures,
+  bindSetupApp,
+  insertAtMarker,
+  LIB_RS,
+  log,
+  productName,
+} from '../_lib/apply'
 
-const LIB_RS = 'src-tauri/src/lib.rs'
 const FEATURES = ['tray-icon', 'image-png']
-
-/**
- * Renames the setup closure's placeholder `_app` binding to `app`.
- *
- * Idempotent by construction: after the first run the `_app` form no longer
- * exists, so the second run finds nothing to rename and leaves the file alone.
- * Only an unrecognizable closure signature is an error worth reporting.
- */
-function bindSetupApp(): void {
-  const path = join(repoRoot, LIB_RS)
-  const content = readFileSync(path, 'utf8')
-  if (content.includes('.setup(|app|')) return
-  if (!content.includes('.setup(|_app|')) {
-    throw new Error(
-      `No \`.setup(|_app|\` or \`.setup(|app|\` closure in ${LIB_RS}. ` +
-        'The tray recipe needs the app handle — restore the setup block and re-run.',
-    )
-  }
-  writeFileSync(path, content.replace('.setup(|_app|', '.setup(|app|'))
-}
 
 const TRAY_SETUP = `
 use tauri::menu::{Menu, MenuItem};

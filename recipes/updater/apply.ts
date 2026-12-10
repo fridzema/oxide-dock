@@ -15,21 +15,19 @@
  */
 
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
 import {
   addBunDependency,
   addCapabilityPermissions,
   addCargoDependency,
-  formatJson,
+  editJsonFile,
   insertAtMarker,
+  LIB_RS,
   log,
   packageName,
   repoRoot,
+  TAURI_CONF,
 } from '../_lib/apply'
 
-const LIB_RS = 'src-tauri/src/lib.rs'
-const TAURI_CONF = 'src-tauri/tauri.conf.json'
 const CRATE = 'tauri-plugin-updater'
 const CRATE_VERSION = '2.10.1'
 const PACKAGE = '@tauri-apps/plugin-updater'
@@ -54,8 +52,6 @@ function githubRepo(): string {
 const repo = githubRepo()
 const endpoint = `https://github.com/${repo}/releases/latest/download/latest.json`
 
-type TauriConfig = Record<string, unknown>
-
 /**
  * Merges the updater settings into tauri.conf.json.
  *
@@ -64,35 +60,20 @@ type TauriConfig = Record<string, unknown>
  * seeds an empty one.
  */
 function configureTauri(): void {
-  const path = join(repoRoot, TAURI_CONF)
-  const original = readFileSync(path, 'utf8')
-  const config = JSON.parse(original) as TauriConfig
+  editJsonFile(TAURI_CONF, (config) => {
+    const bundle = (config.bundle ?? {}) as Record<string, unknown>
+    const plugins = (config.plugins ?? {}) as Record<string, unknown>
+    const updater = (plugins.updater ?? {}) as Record<string, unknown>
+    const endpoints = Array.isArray(updater.endpoints) ? updater.endpoints : []
 
-  const bundle = (config.bundle ?? {}) as Record<string, unknown>
-  const plugins = (config.plugins ?? {}) as Record<string, unknown>
-  const updater = (plugins.updater ?? {}) as Record<string, unknown>
-  const endpoints = Array.isArray(updater.endpoints) ? updater.endpoints : []
-
-  const alreadyConfigured =
-    bundle.createUpdaterArtifacts === true &&
-    typeof updater.pubkey === 'string' &&
-    endpoints.includes(endpoint)
-  if (alreadyConfigured) return
-
-  bundle.createUpdaterArtifacts = true
-  config.bundle = bundle
-
-  if (typeof updater.pubkey !== 'string') {
-    updater.pubkey = ''
-  }
-  if (!endpoints.includes(endpoint)) {
-    endpoints.push(endpoint)
-  }
-  updater.endpoints = endpoints
-  plugins.updater = updater
-  config.plugins = plugins
-
-  writeFileSync(path, formatJson(TAURI_CONF, config))
+    bundle.createUpdaterArtifacts = true
+    config.bundle = bundle
+    if (typeof updater.pubkey !== 'string') updater.pubkey = ''
+    if (!endpoints.includes(endpoint)) endpoints.push(endpoint)
+    updater.endpoints = endpoints
+    plugins.updater = updater
+    config.plugins = plugins
+  })
 }
 
 addCargoDependency(CRATE, CRATE_VERSION)

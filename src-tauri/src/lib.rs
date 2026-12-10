@@ -19,6 +19,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     tauri::Builder::default()
+        // oxide:plugins-first
         .plugin(tauri_plugin_log::Builder::new().build())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_clipboard_manager::init())

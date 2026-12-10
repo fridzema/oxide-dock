@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        recipe: [window-state, tray, updater]
+        recipe: [window-state, tray, updater, single-instance, deep-link, sqlite, i18n, shadcn]
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     steps:
@@ -24,6 +24,9 @@ jobs:
 
       - name: Apply recipe
         run: make add-${{ matrix.recipe }}
+      # Recipes that add npm packages leave bun.lock behind package.json.
+      - name: Install recipe dependencies
+        run: bun install --no-frozen-lockfile
 
       - name: Lint
         run: bun run lint
@@ -31,8 +34,9 @@ jobs:
       # in src/main.ts, so the applied tree gets the same type check as ci.yml.
       - name: Type check
         run: bun run typecheck
+      # With coverage: a recipe that adds code under src/ must also add its test.
       - name: Vitest
-        run: bun run test:unit
+        run: bun run test:unit:coverage
       - name: Clippy
         run: cd src-tauri && cargo clippy -- -D warnings
       - name: Rust tests

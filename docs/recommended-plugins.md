@@ -1,31 +1,20 @@
 # Recommended Tauri Plugins
 
-> **Note:** `tauri-plugin-log` is already included in this template. See `src-tauri/src/lib.rs` for configuration.
+`tauri-plugin-log` and the plugins behind the home-page demos (notification, clipboard, dialog,
+fs, opener, os) ship with the template; see `src-tauri/src/lib.rs`.
 
-These plugins are not included by default to keep the template lean, but are recommended for production apps.
+Everything else is one command away as a recipe: a scripted, idempotent, CI-verified install
+that adds the dependency, registers the plugin, grants the capability and writes the config.
 
-## tauri-plugin-window-state — Window Persistence
+| Need | Command | Details |
+| --- | --- | --- |
+| Remember window size and position | `make add-window-state` | [README](../recipes/window-state/README.md) |
+| System tray icon and menu | `make add-tray` | [README](../recipes/tray/README.md) |
+| In-app auto-updates | `make add-updater` | [README](../recipes/updater/README.md) |
+| Only one running copy | `make add-single-instance` | [README](../recipes/single-instance/README.md) |
+| Open the app from links | `make add-deep-link` | [README](../recipes/deep-link/README.md) |
+| Local SQLite database | `make add-sqlite` | [README](../recipes/sqlite/README.md) |
+| Translations | `make add-i18n` | [README](../recipes/i18n/README.md) |
+| shadcn-vue components | `make add-shadcn` | [README](../recipes/shadcn/README.md) |
 
-Saves and restores window position and size across restarts.
-
-```bash
-make add-window-state
-```
-
-The recipe adds the dependency and registers the plugin; no frontend code is needed. See
-[`recipes/window-state/README.md`](../recipes/window-state/README.md).
-
-## tauri-plugin-updater — Auto-Updates
-
-Checks for and installs app updates from GitHub Releases.
-
-```bash
-make add-updater
-```
-
-The recipe adds both dependencies, registers the plugin, grants `updater:default`, and writes the
-`tauri.conf.json` config. It stops short of the signing keypair, which you must generate yourself —
-[`recipes/updater/README.md`](../recipes/updater/README.md) walks through generating it, where the
-public key goes, the CI secrets, and calling `check()` from the frontend.
-
-See [`recipes/README.md`](../recipes/README.md) for how recipes work and what else is available.
+See [`recipes/README.md`](../recipes/README.md) for how recipes work and how to write one.
