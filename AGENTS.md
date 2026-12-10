@@ -28,6 +28,7 @@ for Rust, a tauri-driver smoke test for the real app.
 | `tests/e2e/` | Playwright against the Vite dev server |
 | `tests/app/smoke.ts` | WebDriver test of the built binary |
 | `recipes/` | Scripted, idempotent feature installs (`make add-<name>`) |
+| `.oxidedock.json` | Template version this app came from; read by `make template-update` |
 
 ## Commands
 
@@ -44,6 +45,7 @@ Prefer the Make targets; `make help` lists all of them.
 | Coverage, both sides | `make coverage` |
 | Real-app smoke test (Linux) | `make test-app` |
 | Everything CI runs | `make ci` |
+| Merge a newer template version | `make template-update` |
 
 Use Bun for every JavaScript task (`bun add`, `bun run`, `bunx`). Never npm, yarn or pnpm: the
 lockfile is `bun.lock`.
@@ -70,6 +72,9 @@ lockfile is `bun.lock`.
    the changelog by hand.
 8. **Generated files are committed, never edited:** `src/shared/bindings/` (by `cargo test`) and
    `src-tauri/gen/schemas/` (by any Tauri build).
+9. **Keep `scripts/bootstrap.ts` deterministic and its flags stable.** `make template-update`
+   replays it from two template versions with the same arguments, so it must give the same output
+   for the same input (no dates, no randomness) and every new flag needs a default.
 
 ## Before calling a change done
 

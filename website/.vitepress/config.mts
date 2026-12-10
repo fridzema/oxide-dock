@@ -35,6 +35,7 @@ export default defineConfig({
           { text: 'Testing', link: '/guide/testing' },
           { text: 'Releasing', link: '/guide/releasing' },
           { text: 'Code signing', link: '/guide/signing' },
+          { text: 'Updating from the template', link: '/guide/updating' },
         ],
       },
       {

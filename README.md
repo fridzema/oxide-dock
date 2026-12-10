@@ -23,6 +23,7 @@ Starting a Tauri app from scratch means wiring up routing, state management, tes
 - **Production-ready defaults** — linting, formatting, testing, and CI all preconfigured
 - **Proven in CI** — the bootstrap rename, every recipe and the real app binary are tested on every pull request
 - **Cross-platform releases** — merge the release PR and get Linux, macOS, and Windows builds with checksums and provenance
+- **Stays current** — `make template-update` merges new template versions into your app, Copier-style
 - **One command** — `make dev` and you're running
 
 ## Features
@@ -149,14 +150,15 @@ oxidedock/
 
 ### CI, Setup & Bootstrap
 
-| Command          | Description                        |
-| ---------------- | ---------------------------------- |
-| `make check`     | Verify prerequisites are installed |
-| `make setup`     | Install all dependencies           |
-| `make bootstrap` | Rename project to your own app     |
-| `make ci`        | Run full CI pipeline locally       |
-| `make coverage`  | Run all coverage (Rust + Vue)      |
-| `make clean`     | Remove build artifacts             |
+| Command                | Description                                    |
+| ---------------------- | ---------------------------------------------- |
+| `make check`           | Verify prerequisites are installed             |
+| `make setup`           | Install all dependencies                       |
+| `make bootstrap`       | Rename project to your own app                 |
+| `make template-update` | Merge a newer template version into your app   |
+| `make ci`              | Run full CI pipeline locally                   |
+| `make coverage`        | Run all coverage (Rust + Vue)                  |
+| `make clean`           | Remove build artifacts                         |
 
 ### Docs Site
 
@@ -238,8 +240,8 @@ Runs on every push to `main` and on pull requests:
 4. **Real app** — the debug binary driven through tauri-driver (`tests/app/smoke.ts`); required on Linux, experimental on Windows
 5. **Build** — Linux smoke build (main branch only); full cross-platform build happens at release time
 
-Alongside it: `bootstrap.yml` renames the template (`scripts/bootstrap.ts --strict`) and runs the
-renamed app's checks, `recipes.yml` applies every recipe, `pages.yml` builds the docs site, and
+Alongside it: `bootstrap.yml` renames the template (`scripts/bootstrap.ts --strict`), runs the
+renamed app's checks and proves `make template-update` on it, `recipes.yml` applies every recipe, `pages.yml` builds the docs site, and
 `dependency-audit.yml` and `cargo-audit.yml` run daily. `bench.yml` measures Tauri against Electron
 monthly. Dependabot patch updates merge themselves once the required checks pass.
 
@@ -276,6 +278,26 @@ Check release status with `make release-status`.
 1. Run `make bootstrap`: it renames the app everywhere, resets the version and changelog, and
    removes what only the template needs
 2. Replace the icons in `src-tauri/icons/` with `bun tauri icon /path/to/icon.png`
+
+### Stay Up to Date with the Template
+
+`make bootstrap` records the template version your app came from in `.oxidedock.json`. Later:
+
+```bash
+make template-update ARGS=--dry-run   # what would change, and what would conflict
+make template-update                  # merge the newest template release into your app
+```
+
+It renders the old and the new template version with your app's name and applies the difference
+as a git 3-way merge, the way [Copier](https://copier.readthedocs.io/) updates projects: your own
+changes stay, and real overlaps become normal merge conflicts (finish with
+`make template-update ARGS=--continue`, or abort with `git reset --merge`). Lockfiles and generated
+bindings are regenerated rather than merged; `README.md`, `CHANGELOG.md` and your icons are never
+touched.
+
+The `Template update` workflow does this weekly and opens a pull request. It needs a
+`TEMPLATE_UPDATE_TOKEN` secret: a fine-grained token for the repository with Contents, Pull requests
+and Workflows set to read and write, because `GITHUB_TOKEN` cannot change workflow files.
 
 ### Add a UI Component Library
 
