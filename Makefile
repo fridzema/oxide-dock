@@ -22,7 +22,7 @@ help:
 	@echo "  test           Run all tests"
 	@echo "  test-unit      Run unit tests"
 	@echo "  test-e2e       Run e2e tests"
-	@echo "  test-app       Smoke-test the built app via tauri-driver (Linux, Windows)"
+	@echo "  test-app       Smoke-test the built app via tauri-driver (Linux)"
 	@echo "  test-watch     Run unit tests in watch mode"
 	@echo ""
 	@echo "Rust:"
@@ -105,7 +105,7 @@ test-watch:
 # (and a display, e.g. xvfb-run); Windows needs msedgedriver on PATH or NATIVE_DRIVER.
 test-app:
 	@if [ "$$(uname -s)" = "Darwin" ]; then \
-		echo "test-app: tauri-driver has no macOS support (no WKWebView driver). CI runs it on Linux and Windows."; \
+		echo "test-app: tauri-driver has no macOS support (no WKWebView driver). CI runs it on Linux."; \
 	elif ! command -v tauri-driver >/dev/null 2>&1; then \
 		echo "tauri-driver not installed. Run: cargo install tauri-driver --locked"; exit 1; \
 	else \

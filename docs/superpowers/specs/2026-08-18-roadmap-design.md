@@ -13,7 +13,7 @@
 | 1b. Recipes | All eight initial recipes ship as TypeScript (`apply.ts`), not shell. Pull requests apply each one and run lint, type check, coverage, clippy, `cargo test` and an idempotency check; the nightly runs `make ci` per recipe. |
 | 1c. Agent affordances | `AGENTS.md`, with `CLAUDE.md` importing it. `.cursor/rules` skipped: Cursor reads `AGENTS.md`. |
 | 1d. DX polish | Rust debugging config done. Not yet: hot-reload docs, published CI timings. |
-| Also shipped | A tested `make bootstrap` (CI renames the template with `--strict`), automatic release builds with SHA256SUMS and provenance, secret-gated signing, and a tauri-driver smoke test of the real app on Linux and Windows. |
+| Also shipped | A tested `make bootstrap` (CI renames the template with `--strict`), automatic release builds with SHA256SUMS and provenance, secret-gated signing, and a tauri-driver smoke test of the real app on Linux (Windows runs but does not gate yet: msedgedriver cannot attach to WebView2, tauri-apps/tauri#10670). |
 | Phase 2 | Docs site, comparison and benchmark harness built; publishing and the first benchmark run wait on GitHub Pages and a merge. Cold start time was dropped from the benchmarks: on shared CI runners it is noise. Launch not started. |
 | Phase 3 | Dependabot auto-merge for patch bumps built; it needs required checks on `main` first. |
 

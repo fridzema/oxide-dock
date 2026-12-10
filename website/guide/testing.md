@@ -5,7 +5,7 @@
 | Vue components, stores, IPC wrappers | Vitest + Vue Test Utils | `make test-unit` | 100% statements, branches, functions, lines |
 | Rust command logic | `cargo test` + cargo-llvm-cov | `make rust-test`, `make rust-coverage` | 100% of lines |
 | Frontend in real browsers | Playwright: Chromium, Firefox and WebKit locally, Chromium in CI | `make test-e2e` | |
-| The built app | tauri-driver (WebDriver) | `make test-app` | Linux and Windows |
+| The built app | tauri-driver (WebDriver) | `make test-app` | Linux (Windows experimental) |
 | Docs | Vitest | `make test-unit` | Every documented `make` target exists |
 
 ## Unit tests
@@ -32,7 +32,9 @@ make test-app          # builds the debug binary, then runs the test
 ```
 
 Linux needs `webkit2gtk-driver` and a display (`xvfb-run -a make test-app` on a server). Windows
-needs an `msedgedriver` matching WebView2; CI fetches it with Tauri's `msedgedriver-tool`.
+needs an `msedgedriver` matching WebView2; CI fetches it with Tauri's `msedgedriver-tool`. The
+Windows job runs but does not gate CI yet: msedgedriver currently fails to attach to WebView2
+(`DevToolsActivePort file doesn't exist`, tauri-apps/tauri#10670).
 macOS is not supported, because Apple ships no WebDriver for WKWebView. On a failure the test
 saves `test-results/app-smoke.png`, and CI uploads it.
 

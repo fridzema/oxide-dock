@@ -131,6 +131,10 @@ jobs:
         platform: [ubuntu-22.04, windows-latest]
     runs-on: ${{ matrix.platform }}
     timeout-minutes: 30
+    # Windows is experimental: msedgedriver fails to attach to WebView2 with
+    # "DevToolsActivePort file doesn't exist" (tauri-apps/tauri#10670). It runs,
+    # so a fix shows up as green, but cannot block a merge until it passes.
+    continue-on-error: ${{ matrix.platform == 'windows-latest' }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-tauri
