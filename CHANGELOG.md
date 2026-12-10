@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.3](https://github.com/fridzema/oxide-dock/compare/oxidedock-v0.9.2...oxidedock-v0.9.3) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** refresh npm and Cargo deps, clear both audits ([#108](https://github.com/fridzema/oxide-dock/issues/108)) ([06101dd](https://github.com/fridzema/oxide-dock/commit/06101dd16f3bb15de70366129fa6d6e910342b75))
+
 ## [0.9.2](https://github.com/fridzema/oxide-dock/compare/oxidedock-v0.9.1...oxidedock-v0.9.2) (2026-10-08)
 
 
