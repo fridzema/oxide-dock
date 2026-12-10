@@ -19,6 +19,22 @@ const CARGO_TOML = 'src-tauri/Cargo.toml'
 const PACKAGE_JSON = 'package.json'
 const CAPABILITIES_JSON = 'src-tauri/capabilities/default.json'
 
+/** The app's display name, from `productName` in src-tauri/tauri.conf.json. */
+export function productName(): string {
+  const config = JSON.parse(read('src-tauri/tauri.conf.json')) as { productName?: unknown }
+  if (typeof config.productName !== 'string') {
+    throw new Error('src-tauri/tauri.conf.json has no string "productName"')
+  }
+  return config.productName
+}
+
+/** The npm package name from package.json, also used for file names such as signing keys. */
+export function packageName(): string {
+  const pkg = JSON.parse(read(PACKAGE_JSON)) as { name?: unknown }
+  if (typeof pkg.name !== 'string') throw new Error('package.json has no string "name"')
+  return pkg.name
+}
+
 /** Consistent recipe output. */
 export function log(message: string): void {
   console.log(`  ${message}`)

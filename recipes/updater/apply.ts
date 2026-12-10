@@ -24,6 +24,7 @@ import {
   formatJson,
   insertAtMarker,
   log,
+  packageName,
   repoRoot,
 } from '../_lib/apply'
 
@@ -122,7 +123,7 @@ console.log('    - any update it did download would fail signature verification'
 console.log('')
 console.log('  Three steps to finish:')
 console.log('')
-console.log('    1. bun tauri signer generate -w ~/.tauri/oxidedock.key')
+console.log(`    1. bun tauri signer generate -w ~/.tauri/${packageName()}.key`)
 console.log('    2. Paste the printed PUBLIC key into src-tauri/tauri.conf.json')
 console.log('       at plugins.updater.pubkey (the whole string, not a file path)')
 console.log('    3. Add the PRIVATE key and its password to your GitHub Actions secrets as')

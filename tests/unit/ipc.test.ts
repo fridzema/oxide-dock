@@ -66,7 +66,7 @@ describe('commands.getAppInfo', () => {
   })
 
   it('calls get_app_info with no args', async () => {
-    const mockInfo = { name: 'OxideDock', visit_count: 1 }
+    const mockInfo = { name: 'Test App', visit_count: 1 }
     vi.mocked(invoke).mockResolvedValue(mockInfo)
     const result = await commands.getAppInfo()
     expect(invoke).toHaveBeenCalledWith('get_app_info', undefined)
