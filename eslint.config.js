@@ -18,6 +18,6 @@ export default [
     },
   },
   {
-    ignores: ['dist/', 'src-tauri/target/', 'node_modules/', 'coverage/'],
+    ignores: ['dist/', 'src-tauri/target/', 'node_modules/', 'coverage/', 'src/shared/bindings/'],
   },
 ]

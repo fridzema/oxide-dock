@@ -1,30 +1,18 @@
 use serde::Serialize;
 use thiserror::Error;
 
-#[derive(Debug, Error)]
+// The serde attributes produce the `{ code, message }` JSON directly. In tests,
+// ts-rs exports the matching TypeScript type to src/shared/bindings/AppError.ts.
+/// An error a command returns to the frontend, serialized as `{ code, message }`.
+#[derive(Debug, Error, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+#[serde(tag = "code", content = "message", rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum AppError {
     #[error("Validation failed: {0}")]
     Validation(String),
 
     #[error("Internal error: {0}")]
     Internal(String),
-}
-
-impl Serialize for AppError {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where
-        S: serde::Serializer,
-    {
-        use serde::ser::SerializeStruct;
-        let (code, message) = match self {
-            AppError::Validation(msg) => ("VALIDATION", msg.as_str()),
-            AppError::Internal(msg) => ("INTERNAL", msg.as_str()),
-        };
-        let mut s = serializer.serialize_struct("AppError", 2)?;
-        s.serialize_field("code", code)?;
-        s.serialize_field("message", message)?;
-        s.end()
-    }
 }
 
 pub type AppResult<T> = Result<T, AppError>;

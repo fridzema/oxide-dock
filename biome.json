@@ -32,6 +32,7 @@
       "!dist",
       "!src-tauri/target",
       "!src-tauri/gen",
+      "!src/shared/bindings",
       "!node_modules",
       "!bun.lock",
       "!CHANGELOG.md",

@@ -169,11 +169,13 @@ oxidedock/
 
 Commands cross the Rust/TypeScript boundary through `src/shared/ipc.ts`: every command gets a typed wrapper, and Rust's structured `AppError` gets a matching TypeScript type.
 
-Three places have to agree for a command to work: it must be defined with `#[tauri::command]` in `src-tauri/src/handlers.rs`, registered in `tauri::generate_handler!` in `src-tauri/src/lib.rs`, and declared in `CommandResults` in `src/shared/ipc.ts`. Miss one and the failure shows up at runtime, usually as a confusing "command not found".
+**Payload types are generated.** Rust types that cross the bridge (`AppError`, `AppInfo`) derive [ts-rs](https://github.com/Aleph-Alpha/ts-rs) in tests only, so `cargo test` writes them to `src/shared/bindings/*.ts` and the release binary carries no extra dependency. CI fails if a Rust type changes without its committed binding. To expose a new type, add `#[cfg_attr(test, derive(ts_rs::TS), ts(export))]` and run `make rust-test`.
 
-`tests/unit/ipc-surface.test.ts` reads all three and fails the build if they disagree, so that class of bug cannot reach a release.
+**The command surface is guarded.** A command must be defined with `#[tauri::command]` in `src-tauri/src/handlers.rs`, registered in `tauri::generate_handler!` in `src-tauri/src/lib.rs`, and declared in `CommandResults` in `src/shared/ipc.ts`. Miss one and the failure shows up at runtime as a confusing "command not found"; `tests/unit/ipc-surface.test.ts` reads all three and fails the build instead.
 
-This checks the command *surface* — that every command exists in all three places under the same name. It does not verify argument or payload field types; those still rely on the hand-written types in `src/shared/ipc.ts` matching the Rust structs.
+What is still hand-written: command *arguments* (`GreetRequest` and friends), because they are Rust function parameters rather than structs, and the result type each `CommandResults` entry names.
+
+The **Rust Bridge** card on the home page calls `greet_checked` end to end, and the real-app smoke test (`make test-app`) drives it in the built binary.
 
 ## Recipes
 

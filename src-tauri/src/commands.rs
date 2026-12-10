@@ -2,7 +2,9 @@ use crate::error::{AppError, AppResult};
 use crate::state::AppState;
 use serde::Serialize;
 
+/// What `get_app_info` returns. Exported to src/shared/bindings/AppInfo.ts by ts-rs in tests.
 #[derive(Debug, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub struct AppInfo {
     pub name: String,
     pub visit_count: u32,
