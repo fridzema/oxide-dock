@@ -137,7 +137,7 @@ jobs:
 
       - name: Install WebKitWebDriver and Xvfb
         if: runner.os == 'Linux'
-        run: sudo apt-get install -y webkit2gtk-driver xvfb
+        run: sudo apt-get update && sudo apt-get install -y webkit2gtk-driver xvfb
       # msedgedriver must match the installed WebView2, not Edge, so fetch it
       # with Tauri's helper instead of using the runner's preinstalled driver.
       - name: Install msedgedriver

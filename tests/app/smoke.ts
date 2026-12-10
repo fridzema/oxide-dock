@@ -18,6 +18,9 @@ const DRIVER = 'http://127.0.0.1:4444'
 const ELEMENT_KEY = 'element-6066-11e4-a52e-4f735466cecf'
 const BACKSPACE = '\uE003'
 const TIMEOUT_MS = 30_000
+// Creating the session launches the app. A cold WebView2 start on a Windows CI
+// runner can take over a minute, so that one step gets a longer budget.
+const SESSION_TIMEOUT_MS = 180_000
 // One request may wait this long. Without a limit, a driver that stops answering
 // would hang the run until the CI job times out.
 const REQUEST_TIMEOUT_MS = 60_000
@@ -36,11 +39,16 @@ const binary = resolve(
 
 type WebDriverValue = Record<string, unknown> & { error?: string; message?: string }
 
-async function call(method: string, path: string, body?: unknown): Promise<unknown> {
+async function call(
+  method: string,
+  path: string,
+  body?: unknown,
+  timeoutMs = REQUEST_TIMEOUT_MS,
+): Promise<unknown> {
   const response = await fetch(`${DRIVER}${path}`, {
     method,
     headers: { 'content-type': 'application/json' },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   })
   const { value } = (await response.json()) as { value: unknown }
@@ -51,8 +59,12 @@ async function call(method: string, path: string, body?: unknown): Promise<unkno
   return value
 }
 
-async function poll<T>(what: string, attempt: () => Promise<T | undefined>): Promise<T> {
-  const deadline = Date.now() + TIMEOUT_MS
+async function poll<T>(
+  what: string,
+  attempt: () => Promise<T | undefined>,
+  timeoutMs = TIMEOUT_MS,
+): Promise<T> {
+  const deadline = Date.now() + timeoutMs
   let lastError: unknown
   while (Date.now() < deadline) {
     try {
@@ -63,7 +75,7 @@ async function poll<T>(what: string, attempt: () => Promise<T | undefined>): Pro
     }
     await new Promise((done) => setTimeout(done, 250))
   }
-  throw new Error(`Timed out after ${TIMEOUT_MS / 1000}s waiting for ${what}. ${lastError ?? ''}`)
+  throw new Error(`Timed out after ${timeoutMs / 1000}s waiting for ${what}. ${lastError ?? ''}`)
 }
 
 function startDriver(): ChildProcess {
@@ -79,12 +91,19 @@ async function main(): Promise<void> {
   const driver = startDriver()
   let session: string | undefined
   try {
-    session = await poll('tauri-driver to start the app', async () => {
-      const created = (await call('POST', '/session', {
-        capabilities: { alwaysMatch: { 'tauri:options': { application: binary } } },
-      })) as { sessionId: string }
-      return created.sessionId
-    })
+    session = await poll(
+      'tauri-driver to start the app',
+      async () => {
+        const created = (await call(
+          'POST',
+          '/session',
+          { capabilities: { alwaysMatch: { 'tauri:options': { application: binary } } } },
+          SESSION_TIMEOUT_MS,
+        )) as { sessionId: string }
+        return created.sessionId
+      },
+      SESSION_TIMEOUT_MS,
+    )
     const base = `/session/${session}`
 
     const find = (selector: string) =>
