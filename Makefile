@@ -1,6 +1,6 @@
 .PHONY: help dev dev-frontend build build-debug lint lint-fix format format-check \
 	test test-unit test-e2e test-app test-watch rust-lint rust-format rust-audit rust-test \
-	rust-coverage coverage ci check setup bootstrap clean release-status docs-dev docs-build add-%
+	rust-coverage coverage ci check setup bootstrap template-update clean release-status docs-dev docs-build add-%
 
 # Help (default target)
 help:
@@ -53,6 +53,7 @@ help:
 	@echo "  check          Verify prerequisites are installed"
 	@echo "  setup          Install dependencies (runs check first)"
 	@echo "  bootstrap      Rename the template to your own app"
+	@echo "  template-update  Merge a newer template version into this app (ARGS=--dry-run)"
 	@echo ""
 	@echo "CI & Cleanup:"
 	@echo "  ci             Run full CI pipeline"
@@ -174,6 +175,11 @@ setup: check
 # make bootstrap ARGS='--name "My App" --package my-app --identifier com.example.myapp'
 bootstrap:
 	bun scripts/bootstrap.ts $(ARGS)
+
+# Apps made with bootstrap: merge a newer template version in, keeping your changes.
+# make template-update ARGS='--dry-run' | '--to main' | '--continue'
+template-update:
+	bun scripts/template-update.ts $(ARGS)
 
 clean:
 	rm -rf node_modules dist
