@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ClipboardDemo from '../components/ClipboardDemo.vue'
 import FileDialogDemo from '../components/FileDialogDemo.vue'
+import GreetDemo from '../components/GreetDemo.vue'
 import NotificationDemo from '../components/NotificationDemo.vue'
 import SystemInfoDemo from '../components/SystemInfoDemo.vue'
 import { APP_NAME } from '../shared/app'
@@ -71,6 +72,7 @@ const techStack = ['Tauri v2', 'Vue 3', 'TypeScript', 'Tailwind CSS v4', 'Pinia'
         Native Features
       </h2>
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <GreetDemo />
         <NotificationDemo />
         <ClipboardDemo />
         <FileDialogDemo />

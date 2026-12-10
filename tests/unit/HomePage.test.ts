@@ -6,6 +6,7 @@ import { APP_NAME } from '../../src/shared/app'
 import { useCounterStore } from '../../src/stores/counter'
 
 const componentStubs = {
+  GreetDemo: { template: '<div data-testid="greet-demo" />' },
   NotificationDemo: { template: '<div data-testid="notification-demo" />' },
   ClipboardDemo: { template: '<div data-testid="clipboard-demo" />' },
   FileDialogDemo: { template: '<div data-testid="filedialog-demo" />' },
@@ -77,6 +78,7 @@ describe('HomePage', () => {
 
   it('renders all demo component stubs', () => {
     const wrapper = mountPage()
+    expect(wrapper.find('[data-testid="greet-demo"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="notification-demo"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="clipboard-demo"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="filedialog-demo"]').exists()).toBe(true)

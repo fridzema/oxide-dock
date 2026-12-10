@@ -112,6 +112,14 @@ jobs:
       - name: Rust tests
         if: matrix.platform != 'ubuntu-22.04' || github.event_name == 'pull_request'
         run: cd src-tauri && cargo test
+      # Both test steps above regenerate src/shared/bindings through ts-rs. Any
+      # diff means a Rust type changed without its committed TypeScript binding:
+      # run `make rust-test` and commit the result.
+      - name: TypeScript bindings are up to date
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          git add --intent-to-add src/shared/bindings
+          git diff --exit-code src/shared/bindings
 
   build:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
