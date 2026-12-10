@@ -3,6 +3,8 @@ import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 
+// oxide:vite-imports
+
 // The app's display name lives in one place, src-tauri/tauri.conf.json, and is
 // compiled into the frontend as __APP_NAME__ (read through src/shared/app.ts).
 const { productName } = JSON.parse(
@@ -21,4 +23,5 @@ export default defineConfig({
     port: 1420,
     strictPort: true,
   },
+  // oxide:vite-config
 })

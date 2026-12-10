@@ -8,7 +8,7 @@
  */
 
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -18,6 +18,12 @@ export const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '
 const CARGO_TOML = 'src-tauri/Cargo.toml'
 const PACKAGE_JSON = 'package.json'
 const CAPABILITIES_JSON = 'src-tauri/capabilities/default.json'
+
+/** The Rust entry point recipes insert into. */
+export const LIB_RS = 'src-tauri/src/lib.rs'
+
+/** The Tauri app config. */
+export const TAURI_CONF = 'src-tauri/tauri.conf.json'
 
 /** The app's display name, from `productName` in src-tauri/tauri.conf.json. */
 export function productName(): string {
@@ -258,21 +264,97 @@ export function addCargoFeatures(crate: string, features: string[]): void {
   write(CARGO_TOML, lines.join('\n'))
 }
 
-type PackageJson = { dependencies?: Record<string, string> } & Record<string, unknown>
+type PackageJson = Record<string, unknown>
+
+function addToPackageSection(
+  section: 'dependencies' | 'devDependencies',
+  name: string,
+  version: string,
+) {
+  const pkg = JSON.parse(read(PACKAGE_JSON)) as PackageJson
+  const current = (pkg[section] ?? {}) as Record<string, string>
+  if (name in current) return
+
+  const keys = [...Object.keys(current), name].sort()
+  const merged: Record<string, string> = {}
+  for (const key of keys) {
+    merged[key] = key === name ? version : (current[key] as string)
+  }
+  pkg[section] = merged
+  write(PACKAGE_JSON, formatJson(PACKAGE_JSON, pkg))
+}
 
 /** Adds a runtime dependency to package.json, keeping the existing key order. */
 export function addBunDependency(name: string, version: string): void {
-  const pkg = JSON.parse(read(PACKAGE_JSON)) as PackageJson
-  const dependencies = pkg.dependencies ?? {}
-  if (name in dependencies) return
+  addToPackageSection('dependencies', name, version)
+}
 
-  const keys = [...Object.keys(dependencies), name].sort()
-  const merged: Record<string, string> = {}
-  for (const key of keys) {
-    merged[key] = key === name ? version : (dependencies[key] as string)
+/** Adds a development dependency to package.json, keeping the existing key order. */
+export function addBunDevDependency(name: string, version: string): void {
+  addToPackageSection('devDependencies', name, version)
+}
+
+/**
+ * Applies `edit` to a JSON file and writes it back Biome-formatted, but only
+ * when the edit changed something, so a second run leaves the file untouched.
+ * `edit` mutates the parsed value in place.
+ */
+export function editJsonFile(
+  filePath: string,
+  edit: (value: Record<string, unknown>) => void,
+): void {
+  const value = JSON.parse(read(filePath)) as Record<string, unknown>
+  const before = JSON.stringify(value)
+  edit(value)
+  if (JSON.stringify(value) === before) return
+  write(filePath, formatJson(filePath, value))
+}
+
+/** Creates a file with `content` unless it already exists. Never overwrites your edits. */
+export function writeFileIfMissing(filePath: string, content: string): void {
+  const absolute = resolvePath(filePath)
+  if (existsSync(absolute)) return
+  mkdirSync(dirname(absolute), { recursive: true })
+  writeFileSync(absolute, content)
+}
+
+/**
+ * Runs Biome's safe fixes (import sorting included) over source files a recipe
+ * touched, so `make lint` passes on the result. Inserted code is already in
+ * Biome's style; this mainly moves inserted imports into their sorted place.
+ */
+export function formatSource(...filePaths: string[]): void {
+  const { file, prefix } = biomeCommand()
+  try {
+    execFileSync(file, [...prefix, 'check', '--write', ...filePaths], {
+      cwd: repoRoot,
+      stdio: ['ignore', 'ignore', 'ignore'],
+    })
+  } catch {
+    log(`could not run Biome on ${filePaths.join(', ')} — run "bun run lint:fix" before committing`)
   }
-  pkg.dependencies = merged
-  write(PACKAGE_JSON, formatJson(PACKAGE_JSON, pkg))
+}
+
+/**
+ * Renames the setup closure's placeholder `_app` binding to `app`, for recipes
+ * whose setup code needs the app handle.
+ *
+ * Idempotent by construction: after the first run the `_app` form no longer
+ * exists, so the second run finds nothing to rename and leaves the file alone.
+ * Only an unrecognizable closure signature is an error worth reporting. Call it
+ * after `insertAtMarker(LIB_RS, '// oxide:setup', ...)`: renaming first would
+ * leave an unused `app` if that insertion failed, and fail clippy.
+ */
+export function bindSetupApp(): void {
+  const content = read(LIB_RS)
+  if (content.includes('.setup(|app|')) return
+  if (!content.includes('.setup(|_app|')) {
+    throw new Error(
+      `No \`.setup(|_app|\` or \`.setup(|app|\` closure in ${LIB_RS}. ` +
+        'This recipe needs the app handle — restore the setup block and re-run.',
+    )
+  }
+  write(LIB_RS, content.replace('.setup(|_app|', '.setup(|app|'))
 }
 
 type Capability = { permissions?: unknown[] } & Record<string, unknown>

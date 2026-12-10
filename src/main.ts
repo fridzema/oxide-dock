@@ -5,6 +5,8 @@ import App from './App.vue'
 import router from './router'
 import './style.css'
 
+// oxide:frontend-imports
+
 const app = createApp(App)
 
 app.use(createPinia())

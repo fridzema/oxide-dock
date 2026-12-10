@@ -1,4 +1,5 @@
 @import "tailwindcss";
+/* oxide:style-imports */
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -11,3 +12,5 @@
 .fade-leave-to {
   opacity: 0;
 }
+
+/* oxide:styles */

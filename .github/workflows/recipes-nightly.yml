@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        recipe: [window-state, tray, updater]
+        recipe: [window-state, tray, updater, single-instance, deep-link, sqlite, i18n, shadcn]
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     steps:
