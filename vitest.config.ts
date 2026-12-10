@@ -11,7 +11,8 @@ export default mergeConfig(
         provider: 'istanbul',
         reporter: ['text', 'lcov'],
         include: ['src/**/*.{ts,vue}'],
-        exclude: ['src/main.ts'],
+        // src/components/ui/ holds generated shadcn-vue primitives (make add-shadcn).
+        exclude: ['src/main.ts', 'src/components/ui/**'],
         thresholds: {
           lines: 100,
           branches: 100,
