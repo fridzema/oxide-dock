@@ -1,5 +1,5 @@
 .PHONY: help dev dev-frontend build build-debug lint lint-fix format format-check \
-	test test-unit test-e2e test-watch rust-lint rust-format rust-audit rust-test \
+	test test-unit test-e2e test-app test-watch rust-lint rust-format rust-audit rust-test \
 	rust-coverage coverage ci check setup bootstrap clean release-status add-%
 
 # Help (default target)
@@ -22,6 +22,7 @@ help:
 	@echo "  test           Run all tests"
 	@echo "  test-unit      Run unit tests"
 	@echo "  test-e2e       Run e2e tests"
+	@echo "  test-app       Smoke-test the built app via tauri-driver (Linux, Windows)"
 	@echo "  test-watch     Run unit tests in watch mode"
 	@echo ""
 	@echo "Rust:"
@@ -90,6 +91,17 @@ test-e2e:
 
 test-watch:
 	bun run test:unit:watch
+
+# Drives the real debug binary through tauri-driver. Linux needs webkit2gtk-driver
+# (and a display, e.g. xvfb-run); Windows needs msedgedriver on PATH or NATIVE_DRIVER.
+test-app:
+	@if [ "$$(uname -s)" = "Darwin" ]; then \
+		echo "test-app: tauri-driver has no macOS support (no WKWebView driver). CI runs it on Linux and Windows."; \
+	elif ! command -v tauri-driver >/dev/null 2>&1; then \
+		echo "tauri-driver not installed. Run: cargo install tauri-driver --locked"; exit 1; \
+	else \
+		bun tauri build --debug --no-bundle && bun tests/app/smoke.ts; \
+	fi
 
 # Rust-specific
 rust-lint:
