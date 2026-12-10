@@ -42,3 +42,8 @@ docs/plans/
 # Docs site (website/) build output
 website/.vitepress/cache/
 website/.vitepress/dist/
+
+# Benchmark build output (bench/)
+bench/electron/dist/
+bench/out/
+bench/results/

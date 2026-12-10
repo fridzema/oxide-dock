@@ -1,0 +1,33 @@
+name: Benchmarks
+
+# Tauri vs Electron: size and idle memory of the same frontend, measured by
+# bench/run.sh. Informational only, never a gate. Results are on the run page
+# and in the bench-results artifact. bootstrap.ts deletes this workflow from
+# apps it creates.
+
+on:
+  schedule:
+    - cron: '0 5 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-tauri
+
+      - name: Install Xvfb and Electron's runtime libraries
+        run: sudo apt-get install -y xvfb libnss3 libgbm1 libasound2
+
+      - name: Build both apps and measure
+        run: xvfb-run -a bench/run.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bench-results
+          path: bench/results/

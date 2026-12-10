@@ -26,9 +26,13 @@ jobs:
       - name: Audit frontend dependencies
         run: bun audit
 
-      # The docs site keeps its own lockfile. The folder is template-only, so
-      # the step skips itself in apps made with bootstrap.
+      # The docs site and benchmarks keep their own lockfiles. Both folders are
+      # template-only, so the steps skip themselves in apps made with bootstrap.
       - name: Audit docs site dependencies
         if: hashFiles('website/bun.lock') != ''
         working-directory: website
+        run: bun audit
+      - name: Audit benchmark dependencies
+        if: hashFiles('bench/bun.lock') != ''
+        working-directory: bench
         run: bun audit
