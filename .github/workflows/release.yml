@@ -1,26 +1,35 @@
 name: Release
 
+# Builds the installers for a release tag and attaches them to its GitHub
+# Release. release-please.yml calls this workflow as soon as it publishes a
+# release: the tags release-please creates with GITHUB_TOKEN cannot trigger
+# workflows by themselves. Run it by hand (Actions -> Release -> Run workflow)
+# to rebuild the assets of an existing tag.
+
 on:
-  push:
-    tags:
-      # release-please tags this package as oxidedock-vX.Y.Z. Pre-release tags
-      # (e.g. oxidedock-v1.0.0-beta.1) intentionally excluded.
-      - 'oxidedock-v[0-9]+.[0-9]+.[0-9]+'
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Release tag to build, as release-please names it: <package>-v<version>'
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag to build/release (e.g. oxidedock-v0.7.0)'
+        description: 'Release tag to build, as release-please names it: <package>-v<version>'
         required: true
 
-permissions:
-  contents: write
+# Each job asks for exactly what it needs.
+permissions: {}
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
-  release:
+  build:
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -39,7 +48,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.tag || github.ref_name }}
+          ref: ${{ inputs.tag }}
 
       - uses: oven-sh/setup-bun@v2
 
@@ -74,11 +83,12 @@ jobs:
         id: release-body
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
         shell: bash
         run: |
           {
             echo 'body<<RELEASE_BODY_EOF'
-            gh release view "${{ inputs.tag || github.ref_name }}" \
+            gh release view "$TAG" \
               --repo "$GITHUB_REPOSITORY" --json body --jq .body || true
             echo 'RELEASE_BODY_EOF'
           } >> "$GITHUB_OUTPUT"
@@ -91,8 +101,40 @@ jobs:
           # changelog as the body. With releaseDraft=false, tauri-action attaches
           # build artifacts to that existing release instead of creating a
           # separate empty draft (see issue #38).
-          tagName: ${{ inputs.tag || github.ref_name }}
+          tagName: ${{ inputs.tag }}
           releaseBody: ${{ steps.release-body.outputs.body }}
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
+
+  # One checksum file for every asset, plus a signed SLSA build provenance
+  # attestation covering them, so downloads can be verified with
+  # `sha256sum -c SHA256SUMS` and `gh attestation verify <file> -R <owner>/<repo>`.
+  checksums:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Download release assets
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir assets
+
+      - name: Write SHA256SUMS
+        run: |
+          rm -f assets/SHA256SUMS
+          (cd assets && sha256sum -- * > ../SHA256SUMS)
+          cat SHA256SUMS
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-checksums: SHA256SUMS
+
+      - name: Upload SHA256SUMS
+        run: gh release upload "$TAG" SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber

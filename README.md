@@ -215,15 +215,27 @@ Runs on every push to `main` and on pull requests:
 
 ### Release Pipeline
 
-Releases are fully automated via [release-please](https://github.com/googleapis/release-please):
+Releases are automated with [release-please](https://github.com/googleapis/release-please):
 
 1. Push conventional commits to `main` (`fix:`, `feat:`, `feat!:`)
-2. Release-please opens a PR bumping versions and updating `CHANGELOG.md`
-3. Merging the PR tags the release, triggering cross-platform builds
-4. A draft GitHub Release is created with platform binaries:
-   - Linux: `.deb`, `.AppImage`
-   - macOS: `.dmg` (Intel + Apple Silicon)
+2. Release-please opens a PR that bumps the version everywhere and updates `CHANGELOG.md`
+3. Merging that PR publishes the GitHub Release and its tag
+4. `release-please.yml` then calls `release.yml`, which builds every platform and attaches:
+   - Linux: `.deb`, `.rpm`, `.AppImage`
+   - macOS: `.dmg` and `.app.tar.gz` (Intel + Apple Silicon)
    - Windows: `.msi`, `.exe`
+5. A final job publishes `SHA256SUMS` and a signed build provenance attestation for every asset
+
+The release build is called directly because tags created with `GITHUB_TOKEN` cannot start other
+workflows. To rebuild the assets of an existing tag, run **Actions → Release → Run workflow** with
+the tag name.
+
+Verify a download:
+
+```bash
+sha256sum -c SHA256SUMS --ignore-missing
+gh attestation verify OxideDock_1.0.0_amd64.deb -R fridzema/oxide-dock
+```
 
 Check release status with `make release-status`.
 
