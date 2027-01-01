@@ -5,6 +5,6 @@
   "description": "Tauri vs Electron size and memory benchmark. Linux only; see README.md.",
   "devDependencies": {
     "@electron/packager": "^20.3.1",
-    "electron": "^45.6.0"
+    "electron": "^45.8.2"
   }
 }
